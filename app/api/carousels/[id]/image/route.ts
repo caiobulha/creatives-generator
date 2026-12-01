@@ -1,0 +1,36 @@
+import { promptFor, type Spec } from "@/lib/schema";
+import { generate, sql, store } from "@/lib/server";
+
+export const maxDuration = 60;
+
+/**
+ * Troca a imagem de um quadrante (key = "cover" ou "s{slide}q{quad}").
+ * JSON {key, prompt?} gera com IA (prompt opcional substitui a descrição); multipart {key, file} usa a foto enviada.
+ */
+export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const [row] = await sql`select spec from carousels where id = ${id}`;
+  if (!row) return Response.json({ error: "não encontrado" }, { status: 404 });
+  try {
+    let key: string, url: string;
+    if (req.headers.get("content-type")?.startsWith("multipart/")) {
+      const form = await req.formData();
+      key = String(form.get("key"));
+      const file = form.get("file");
+      if (!(file instanceof File) || !file.type.startsWith("image/") || file.size > 8e6) throw new Error("Envie uma imagem de até 8 MB");
+      promptFor(row.spec as Spec, key); // valida a chave
+      url = await store("upload", file, file.type);
+    } else {
+      const body = await req.json();
+      key = String(body.key);
+      const p = promptFor(row.spec as Spec, key);
+      if (p.kind === "product") throw new Error("O quadrante do produto usa a foto real");
+      url = await store("ia.jpg", await generate(String(body.prompt || p.prompt), p.kind));
+    }
+    // jsonb_set atômico: várias imagens chegam em paralelo
+    await sql`update carousels set images = jsonb_set(images, ${[key]}, to_jsonb(${url}::text)) where id = ${id}`;
+    return Response.json({ key, url });
+  } catch (e) {
+    return Response.json({ error: (e as Error).message }, { status: 400 });
+  }
+}
