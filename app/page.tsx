@@ -3,7 +3,7 @@ import Faq from "@/components/Faq";
 import Pricing from "@/components/Pricing";
 import { getUser } from "@/lib/auth";
 
-const DEMO = ["fita_1", "fita_2", "feminino_2", "minimal_2", "light_3", "serum_1", "feminino_4", "processador_1"];
+const DEMO = ["fita_1", "fita_2", "feminino_2", "caderno_2", "bold_3", "minimal_2", "revista_2", "light_3", "serum_1", "feminino_4"];
 
 export default async function Home() {
   const user = await getUser();
@@ -42,7 +42,7 @@ export default async function Home() {
           <div><strong>Parece dica, não anúncio</strong><span>Lista de dicas prende a atenção, e o produto aparece como mais um conselho, de forma natural.</span></div>
           <div><strong>Gancho que faz passar o slide</strong><span>Toda capa abre com uma frase que faz a pessoa se reconhecer.</span></div>
           <div><strong>Sem fotos de banco repetidas</strong><span>Cada foto é criada para o seu carrossel, com cara de foto de celular.</span></div>
-          <div><strong>4 estilos, cara de feito à mão</strong><span>Clássico, Minimalista P&amp;B, Light e Feminino, com letra de mão e etiquetas. A IA escolhe pelo nicho e você troca com um toque.</span></div>
+          <div><strong>7 estilos, cara de feito à mão</strong><span>Clássico, Minimalista P&amp;B, Light, Feminino, Caderno, Revista e Bold. A IA escolhe pelo nicho e você troca com um toque.</span></div>
           <div><strong>Pronto para postar</strong><span>Legenda com chamada para o carrinho laranja e hashtags dentro do limite do TikTok e do Instagram.</span></div>
         </div>
         <p className="compare"><span>Na mão: buscar fotos, escrever, alinhar textos no Canva</span><span>Aqui: <strong>poucos minutos</strong>, do link ao slide</span></p>

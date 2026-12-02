@@ -4,6 +4,9 @@ export const STYLES = {
   minimal: "Minimalista P&B",
   light: "Light",
   feminino: "Feminino",
+  caderno: "Caderno",
+  revista: "Revista",
+  bold: "Bold",
 } as const;
 
 export type StyleId = keyof typeof STYLES;

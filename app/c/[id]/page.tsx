@@ -99,7 +99,7 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
     const src = kind === "product" ? product.image : images[key];
     return (
       <div key={key} className={`tile${full ? " full" : ""}${kind === "product" ? " product" : ""}${key === "cover" ? " bw" : ""}${sel === key ? " selected" : ""}`}
-        style={{ left: x, top: y }} onClick={() => setSel(key)} role="button" aria-label="Trocar imagem">
+        style={{ left: x, top: y, ["--trot" as string]: full ? "0deg" : ROT[+(key.split("q")[1] ?? 0)] }} onClick={() => setSel(key)} role="button" aria-label="Trocar imagem">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {src && <img src={src} alt="" crossOrigin="anonymous" />}
         {busy[key] && <div className="loading">gerando…</div>}
