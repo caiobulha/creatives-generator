@@ -1,3 +1,5 @@
+import { getUser } from "@/lib/auth";
+import { ownCarousel } from "@/lib/quota";
 import { promptFor, type Spec } from "@/lib/schema";
 import { generate, sql, store } from "@/lib/server";
 
@@ -9,9 +11,11 @@ const MAX_REGENS = 10; // por carrossel; a primeira imagem de cada quadrante nã
  * JSON {key} gera com IA a partir da descrição do Sonnet (o usuário não escreve prompt); multipart {key, file} usa a foto enviada.
  */
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  const [row] = await sql`select spec from carousels where id = ${id}`;
+  const user = await getUser();
+  if (!user) return Response.json({ error: "Entre na sua conta" }, { status: 401 });
+  const row = await ownCarousel(user, (await params).id);
   if (!row) return Response.json({ error: "não encontrado" }, { status: 404 });
+  const id = row.id as string;
   try {
     let key: string, url: string;
     if (req.headers.get("content-type")?.startsWith("multipart/")) {

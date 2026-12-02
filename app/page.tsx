@@ -1,37 +1,64 @@
-"use client";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import Link from "next/link";
+import Faq from "@/components/Faq";
+import Pricing from "@/components/Pricing";
+import { getUser } from "@/lib/auth";
 
-export default function Home() {
-  const router = useRouter();
-  const [link, setLink] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+const DEMO = ["fita_1", "fita_2", "fita_3", "fita_5", "serum_1", "processador_1"];
 
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    setBusy(true);
-    setError("");
-    const r = await fetch("/api/carousels", { method: "POST", body: JSON.stringify({ link }) });
-    const data = await r.json();
-    if (r.ok) router.push(`/c/${data.id}`);
-    else {
-      setError(data.error);
-      setBusy(false);
-    }
-  }
-
+export default async function Home() {
+  const user = await getUser();
+  const cta = user ? "/app" : "/entrar";
   return (
-    <main style={{ maxWidth: 560 }}>
-      <h1>Cole o link do produto</h1>
-      <p className="muted">No TikTok Shop, toque em Compartilhar → Copiar link e cole aqui.</p>
-      <form onSubmit={submit} style={{ display: "grid", gap: 10 }}>
-        <label htmlFor="link" className="muted">Link do produto</label>
-        <input id="link" className="field" value={link} onChange={(e) => setLink(e.target.value)}
-          placeholder="https://vt.tiktok.com/..." inputMode="url" required />
-        <button className="btn primary" disabled={busy}>{busy ? "Escrevendo o carrossel…" : "Gerar carrossel"}</button>
-        {error && <p className="error" role="alert">{error}</p>}
-      </form>
+    <main className="landing">
+      <section className="hero">
+        <p className="eyebrow">Para afiliados do TikTok Shop</p>
+        <h1>Carrosséis para vender no TikTok Shop, prontos em minutos</h1>
+        <p className="lead">Cole o link do produto. A IA escreve as dicas, cria as fotos e entrega os slides prontos para postar, com legenda e hashtags.</p>
+        <div className="cta">
+          <Link href={cta} className="btn primary lg">Criar meu primeiro carrossel grátis</Link>
+          <span className="muted small">3 carrosséis grátis · sem cartão</span>
+        </div>
+      </section>
+
+      <div className="showcase" aria-label="Exemplos de slides gerados">
+        {DEMO.map((d) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img key={d} src={`/demo/${d}.jpg`} alt="" width={270} height={360} loading="lazy" />
+        ))}
+      </div>
+
+      <section>
+        <h2>Como funciona</h2>
+        <ol className="steps">
+          <li><strong>Cole o link</strong><span>Do produto que você já divulga no TikTok Shop.</span></li>
+          <li><strong>A IA monta tudo</strong><span>Capa com gancho, 4 slides de dicas e fechamento. O produto entra como uma das dicas.</span></li>
+          <li><strong>Edite e baixe</strong><span>Mude qualquer texto ou foto e salve os slides direto na galeria.</span></li>
+        </ol>
+      </section>
+
+      <section>
+        <h2>Por que funciona</h2>
+        <div className="features">
+          <div><strong>Parece dica, não anúncio</strong><span>Lista de dicas prende a atenção, e o produto aparece como mais um conselho, de forma natural.</span></div>
+          <div><strong>Gancho que faz passar o slide</strong><span>Toda capa abre com uma frase que faz a pessoa se reconhecer.</span></div>
+          <div><strong>Sem fotos de banco repetidas</strong><span>Cada foto é criada para o seu carrossel, com cara de foto de celular.</span></div>
+          <div><strong>Pronto para postar</strong><span>Legenda com chamada para o carrinho laranja e hashtags dentro do limite do TikTok e do Instagram.</span></div>
+        </div>
+        <p className="compare"><span>Na mão: buscar fotos, escrever, alinhar textos no Canva</span><span>Aqui: <strong>poucos minutos</strong>, do link ao slide</span></p>
+      </section>
+
+      <section id="precos">
+        <h2>Preços</h2>
+        <Pricing current={user?.plan} loggedIn={!!user} />
+        <p className="muted small center">Cancele quando quiser. Se não gostar, devolvemos o valor em até 7 dias.</p>
+      </section>
+
+      <Faq />
+
+      <section className="final">
+        <h2>Teste agora com um produto seu</h2>
+        <Link href={cta} className="btn primary lg">Criar carrossel grátis</Link>
+      </section>
     </main>
   );
 }

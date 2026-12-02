@@ -12,20 +12,26 @@ export const sql = neon(process.env.DATABASE_URL!);
 const claude = new Anthropic({ baseURL: "https://api.anthropic.com" });
 
 /** Link de compartilhamento do TikTok Shop -> nome e foto do produto, lidos do og_info do redirect (sem scraping). */
+// o servidor só segue redirects e baixa fotos de domínios do TikTok (evita usar o app para acessar outros servidores)
+const tiktok = (u: URL) => u.protocol === "https:" && /(^|\.)tiktok\.com$/.test(u.hostname);
+const tiktokImage = (u: URL) => u.protocol === "https:" && /(^|\.)(ibyteimg|byteimg|tiktokcdn|tiktokcdn-us|tiktokcdn-eu)\.com$/.test(u.hostname);
+
 export async function readProduct(link: string): Promise<Product> {
-  const url = new URL(link.trim());
-  if (!/(^|\.)tiktok\.com$/.test(url.hostname)) throw new Error("Cole um link do TikTok Shop");
+  let url: URL;
+  try { url = new URL(link.trim()); } catch { throw new Error("Cole um link do TikTok Shop"); }
+  if (!tiktok(url)) throw new Error("Cole um link do TikTok Shop");
   let next = url.toString();
   for (let i = 0; i < 5; i++) {
     const og = new URL(next).searchParams.get("og_info");
     if (og) {
       const { title, image } = JSON.parse(og);
-      if (title && image) return { title, image };
+      if (title && image && tiktokImage(new URL(image))) return { title: String(title).slice(0, 200), image };
     }
     const r = await fetch(next, { redirect: "manual" });
     const loc = r.headers.get("location");
     if (!loc) break;
     next = new URL(loc, next).toString();
+    if (!tiktok(new URL(next))) break;
   }
   throw new Error("Não consegui ler o produto desse link");
 }

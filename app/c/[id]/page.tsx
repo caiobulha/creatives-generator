@@ -1,5 +1,6 @@
 "use client";
 import { toBlob } from "html-to-image";
+import Link from "next/link";
 import { use, useCallback, useEffect, useRef, useState } from "react";
 import { keys, type Images, type Row, type Spec } from "@/lib/schema";
 
@@ -14,7 +15,11 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
   const slides = useRef<(HTMLDivElement | null)[]>([]);
 
   useEffect(() => {
-    fetch(`/api/carousels/${id}`).then((r) => r.json()).then(setRow);
+    fetch(`/api/carousels/${id}`).then((r) => {
+      if (r.status === 401) location.href = `/entrar?next=/c/${id}`;
+      else if (!r.ok) setMsg("Carrossel não encontrado");
+      else r.json().then(setRow);
+    });
   }, [id]);
 
   const image = useCallback(async (key: string, body?: File) => {
@@ -43,7 +48,7 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
     worker(); worker();
   }, [row, image]);
 
-  if (!row) return <main className="muted">Carregando…</main>;
+  if (!row) return <main className="muted">{msg || "Carregando…"}</main>;
   const { spec, product, images } = row;
 
   function edit(mut: (s: Spec) => void) {
@@ -104,6 +109,7 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
 
   return (
     <main>
+      <Link href="/app" className="small">← Meus carrosséis</Link>
       <h1>{product.title}</h1>
       <p className="muted">Toque num texto para editar. Toque numa foto para trocar.</p>
       <div className="bar">
