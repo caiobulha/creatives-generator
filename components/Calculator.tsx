@@ -29,8 +29,8 @@ export default function Calculator({ cta }: { cta: string }) {
       <div className="calc-inputs">
         {field("c-price", "Preço do produto", price, setPrice, 10, 300, 5, brl(price))}
         {field("c-rate", "Sua comissão", rate, setRate, 5, 30, 1, `${rate}%`)}
-        {field("c-posts", "Carrosséis por mês", posts, setPosts, 4, 80, 1, String(posts))}
-        {field("c-sales", "Vendas por carrossel", sales, setSales, 0.2, 5, 0.1, sales.toLocaleString("pt-BR", { maximumFractionDigits: 1 }))}
+        {field("c-posts", "Posts por mês", posts, setPosts, 4, 80, 1, String(posts))}
+        {field("c-sales", "Vendas por post", sales, setSales, 0.2, 5, 0.1, sales.toLocaleString("pt-BR", { maximumFractionDigits: 1 }))}
       </div>
       <div className="calc-result" aria-live="polite">
         <span className="small">Comissão estimada por mês</span>

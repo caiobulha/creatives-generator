@@ -67,7 +67,7 @@ export default async function Home() {
 
       <section>
         <h2>Quanto isso pode render para você?</h2>
-        <p className="muted">Mexa nos números do seu produto. Um único carrossel que vende já paga vários outros.</p>
+        <p className="muted">Mexa nos números do seu produto. Um único post que vende já paga vários outros.</p>
         <Calculator cta={cta} />
       </section>
 
