@@ -78,6 +78,13 @@ h1 { font-size: 28px; line-height: 1.2; margin: 0 0 8px; }
 .t-feminino .txt.title, .t-feminino .txt.hook { background: #fff8f2; padding: 12px 36px 18px; border-radius: 999px; box-shadow: 0 8px 22px rgba(90, 42, 58, .18); }
 .t-feminino .txt.hook { border-radius: 40px; }
 
+/* Nativo TikTok: igual aos prints do usuário. Texto do app: TikTok Sans semibold, branco com contorno preto fino, fotos de ponta a ponta, capa P&B */
+.t-tiktok .txt { font-family: var(--font-tiktok), sans-serif; font-weight: 600; letter-spacing: -.005em; line-height: 1.12; -webkit-text-stroke: 15px #000; }
+.t-tiktok .txt.tip { font-size: calc(var(--fs) * 1.36); } /* ~63px, medido nos prints */
+.t-tiktok .txt.title { font-size: calc(var(--fs) * 1.45); -webkit-text-stroke: 19px #000; } /* ~98px */
+.t-tiktok .txt.hook { font-size: calc(var(--fs) * 1.18); -webkit-text-stroke: 17px #000; max-width: 880px !important; top: 72% !important; } /* ~90px, 2 linhas e mais abaixo, como nos prints */
+.t-tiktok .bignum { font-family: var(--font-tiktok), sans-serif; }
+
 /* Caderno: papel pautado, fotos tipo polaroid inclinadas, letra de mão com marca-texto */
 .t-caderno { background: repeating-linear-gradient(#fdfaf3 0 46px, #e3d9c6 46px 48px); }
 .t-caderno .tile { background: #fff; border: 14px solid #fff; border-bottom-width: 48px; transform: rotate(var(--trot)) scale(.9); box-shadow: 0 10px 24px rgba(40, 30, 10, .25); }

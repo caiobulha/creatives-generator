@@ -27,11 +27,11 @@ const COMMON = `## Regras de texto (PT-BR)
 - "hashtags": 3 a 5 (o Instagram aceita no máximo 5), em PT-BR, só minúsculas, sem espaços, começando com #. Nunca use hashtags que revelem anúncio ou afiliação (#afiliado, #publi, #ad, #carrinholaranja).
 
 ## Estilo visual
-- "style": escolha pelo público do produto: "feminino" (skincare, beleza, moda e casa com público feminino), "minimal" (autocuidado masculino, tecnologia, produtos sóbrios), "light" (casa, cozinha, organização, bem-estar), "caderno" (estudos, organização, maternidade, dicas caseiras), "revista" (moda, beleza premium, decoração), "bold" (academia, suplementos, tecnologia, games) ou "classico" (quando nenhum se encaixa).
+- "style": escolha pelo público do produto: "tiktok" (visual nativo do app, com a fonte e o contorno do próprio TikTok; ótimo no layout Mosaico para qualquer nicho), "feminino" (skincare, beleza, moda e casa com público feminino), "minimal" (autocuidado masculino, tecnologia, produtos sóbrios), "light" (casa, cozinha, organização, bem-estar), "caderno" (estudos, organização, maternidade, dicas caseiras), "revista" (moda, beleza premium, decoração), "bold" (academia, suplementos, tecnologia, games) ou "classico" (quando nenhum se encaixa).
 
 ## Saída
 Responda SOMENTE com um JSON válido, sem markdown, neste formato:
-{"cover":{"hook":"...","ai_prompt":"..."},"slides":[{"title":"...","quads":[{"tip":"...","kind":"person|object|product|text","query":"...","stock":false,"ai_prompt":"..."}]}],"caption":"...","hashtags":["#..."],"style":"classico|minimal|light|feminino|caderno|revista|bold"}`;
+{"cover":{"hook":"...","ai_prompt":"..."},"slides":[{"title":"...","quads":[{"tip":"...","kind":"person|object|product|text","query":"...","stock":false,"ai_prompt":"..."}]}],"caption":"...","hashtags":["#..."],"style":"tiktok|classico|minimal|light|feminino|caderno|revista|bold"}`;
 
 export const systemPrompt = (layout: LayoutId) =>
   `Você escreve carrosséis de TikTok (modo foto) para afiliados do TikTok Shop Brasil, no layout "${LAYOUTS[layout].name}".\n\n## O layout\n${LAYOUTS[layout].rules}\n\n${COMMON}`;

@@ -6,7 +6,7 @@ export const metadata = { title: "Exemplos · Carrinho Laranja", description: "C
 
 // carrosséis de exemplo em public/examples/<layout>/slide_N.jpg
 const EXAMPLES: { layout: LayoutId; slides: number; product: string; style: string; caption: string }[] = [
-  { layout: "mosaico", slides: 6, product: "Fita bucal para dormir", style: "Clássico", caption: "Salva essa lista pra hoje à noite. A fita bucal tá no carrinho laranja" },
+  { layout: "mosaico", slides: 6, product: "Fita bucal para dormir", style: "Nativo TikTok", caption: "Salva essa lista pra hoje à noite. A fita bucal tá no carrinho laranja" },
   { layout: "lista", slides: 8, product: "Mini processador elétrico", style: "Light", caption: "Salva pra organizar a cozinha no fim de semana. O processador tá no carrinho laranja" },
   { layout: "versus", slides: 6, product: "Fita bucal para dormir", style: "Bold", caption: "Salva e troca um hábito por noite. A fita tá no carrinho laranja" },
   { layout: "notas", slides: 5, product: "Sérum de vitamina C", style: "Notas", caption: "Salva pra montar sua rotina. O sérum tá no carrinho laranja" },
