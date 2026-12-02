@@ -42,6 +42,8 @@ export async function writeCarousel(product: Product): Promise<Spec> {
     fallbacks: "default",
   });
   if (r.stop_reason === "refusal" || !r.parsed_output) throw new Error("A IA não conseguiu escrever esse carrossel");
+  // o prompt pede 3 a 5, mas o Instagram recusa mais de 5: garante aqui
+  r.parsed_output.hashtags = r.parsed_output.hashtags.slice(0, 5);
   return r.parsed_output;
 }
 
