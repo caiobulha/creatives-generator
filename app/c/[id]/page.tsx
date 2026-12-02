@@ -17,7 +17,7 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
     fetch(`/api/carousels/${id}`).then((r) => r.json()).then(setRow);
   }, [id]);
 
-  const image = useCallback(async (key: string, body: { prompt?: string } | File) => {
+  const image = useCallback(async (key: string, body?: File) => {
     setBusy((b) => ({ ...b, [key]: true }));
     const init: RequestInit = { method: "POST" };
     if (body instanceof File) {
@@ -25,7 +25,7 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
       form.set("key", key);
       form.set("file", body);
       init.body = form;
-    } else init.body = JSON.stringify({ key, ...body });
+    } else init.body = JSON.stringify({ key });
     const r = await fetch(`/api/carousels/${id}/image`, init);
     const data = await r.json();
     if (r.ok) setRow((row) => row && { ...row, images: { ...row.images, [key]: data.url } });
@@ -39,7 +39,7 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
     if (!row || started.current) return;
     started.current = true;
     const todo = keys(row.spec).filter((k) => !row.images[k] && kindOf(row.spec, k) !== "product");
-    const worker = async () => { for (let k; (k = todo.shift()); ) await image(k, {}); };
+    const worker = async () => { for (let k; (k = todo.shift()); ) await image(k); };
     worker(); worker();
   }, [row, image]);
 
@@ -53,7 +53,6 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
     fetch(`/api/carousels/${id}`, { method: "PATCH", body: JSON.stringify(next) });
   }
 
-  const caption = `${spec.caption}\n\n${spec.hashtags.join(" ")}`;
   const pending = Object.values(busy).some(Boolean);
 
   async function download() {
@@ -109,7 +108,6 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
       <p className="muted">Toque num texto para editar. Toque numa foto para trocar.</p>
       <div className="bar">
         <button className="btn primary" onClick={download} disabled={pending}>Baixar para as Fotos</button>
-        <button className="btn" onClick={() => navigator.clipboard.writeText(caption).then(() => setMsg("Legenda copiada"))}>Copiar legenda</button>
         <span className="muted" role="status">{pending ? "Gerando imagens…" : msg}</span>
       </div>
 
@@ -149,14 +147,22 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
         ))}
       </div>
 
-      {sel && <ImagePanel key={sel} spec={spec} k={sel} busy={!!busy[sel]} onGenerate={(p) => image(sel, { prompt: p })} onUpload={(f) => image(sel, f)} onClose={() => setSel(null)} />}
+      {sel && <ImagePanel key={sel} spec={spec} k={sel} busy={!!busy[sel]} onGenerate={() => image(sel)} onUpload={(f) => image(sel, f)} onClose={() => setSel(null)} />}
 
       <div className="panel">
-        <label htmlFor="cap" className="muted">Legenda</label>
-        <textarea id="cap" className="field" rows={2} defaultValue={spec.caption} onBlur={(e) => edit((s) => { s.caption = e.target.value; })} />
-        <label htmlFor="tags" className="muted">Hashtags</label>
-        <input id="tags" className="field" defaultValue={spec.hashtags.join(" ")}
-          onBlur={(e) => edit((s) => { s.hashtags = e.target.value.split(/\s+/).filter(Boolean); })} />
+        <label htmlFor="cap" className="muted">Legenda e hashtags</label>
+        <div style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
+          <div style={{ flex: 1, display: "grid", gap: 8 }}>
+            <textarea id="cap" className="field" rows={2} defaultValue={spec.caption} onBlur={(e) => edit((s) => { s.caption = e.target.value; })} />
+            <input id="tags" aria-label="Hashtags" className="field" defaultValue={spec.hashtags.join(" ")}
+              onBlur={(e) => edit((s) => { s.hashtags = e.target.value.split(/\s+/).filter(Boolean); })} />
+          </div>
+          {/* lê dos campos, não do estado: o texto pode ter acabado de ser editado */}
+          <button className="btn" onClick={() => {
+            const v = (id: string) => (document.getElementById(id) as HTMLInputElement).value.trim();
+            navigator.clipboard.writeText(`${v("cap")}\n\n${v("tags")}`).then(() => setMsg("Legenda copiada"));
+          }}>Copiar</button>
+        </div>
       </div>
     </main>
   );
@@ -169,19 +175,16 @@ function kindOf(spec: Spec, key: string) {
 }
 
 function ImagePanel({ spec, k, busy, onGenerate, onUpload, onClose }: {
-  spec: Spec; k: string; busy: boolean; onGenerate: (p: string) => void; onUpload: (f: File) => void; onClose: () => void;
+  spec: Spec; k: string; busy: boolean; onGenerate: () => void; onUpload: (f: File) => void; onClose: () => void;
 }) {
-  const kind = kindOf(spec, k);
-  const [prompt, setPrompt] = useState(k === "cover" ? spec.cover.ai_prompt : spec.slides[+k.split("q")[0].slice(1)].quads[+k.split("q")[1]].ai_prompt);
-  if (kind === "product") return (
+  if (kindOf(spec, k) === "product") return (
     <div className="panel"><span>Este quadrante usa a foto real do produto.</span><button className="btn" onClick={onClose}>Fechar</button></div>
   );
   return (
     <div className="panel">
-      <label htmlFor="prompt" className="muted">Descreva a foto (em inglês funciona melhor)</label>
-      <textarea id="prompt" className="field" rows={3} value={prompt} onChange={(e) => setPrompt(e.target.value)} />
+      <span className="muted">Gere outra versão desta foto ou envie a sua.</span>
       <div className="bar" style={{ margin: 0 }}>
-        <button className="btn primary" disabled={busy} onClick={() => onGenerate(prompt)}>{busy ? "Gerando…" : "Gerar outra"}</button>
+        <button className="btn primary" disabled={busy} onClick={onGenerate}>{busy ? "Gerando…" : "Gerar outra"}</button>
         <label className="btn">
           Enviar minha foto
           <input type="file" accept="image/*" hidden onChange={(e) => e.target.files?.[0] && onUpload(e.target.files[0])} />

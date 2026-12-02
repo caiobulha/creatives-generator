@@ -2,10 +2,11 @@ import { promptFor, type Spec } from "@/lib/schema";
 import { generate, sql, store } from "@/lib/server";
 
 export const maxDuration = 60;
+const MAX_REGENS = 10; // por carrossel; a primeira imagem de cada quadrante não conta
 
 /**
  * Troca a imagem de um quadrante (key = "cover" ou "s{slide}q{quad}").
- * JSON {key, prompt?} gera com IA (prompt opcional substitui a descrição); multipart {key, file} usa a foto enviada.
+ * JSON {key} gera com IA a partir da descrição do Sonnet (o usuário não escreve prompt); multipart {key, file} usa a foto enviada.
  */
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -25,7 +26,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       key = String(body.key);
       const p = promptFor(row.spec as Spec, key);
       if (p.kind === "product") throw new Error("O quadrante do produto usa a foto real");
-      url = await store("ia.jpg", await generate(String(body.prompt || p.prompt), p.kind));
+      // reserva antes de gastar: trocar uma imagem que já existe conta no limite (atômico contra cliques em paralelo)
+      const ok = await sql`update carousels set regens = regens + (case when jsonb_exists(images, ${key}) then 1 else 0 end)
+        where id = ${id} and (not jsonb_exists(images, ${key}) or regens < ${MAX_REGENS}) returning id`;
+      if (!ok.length) throw new Error(`Limite de ${MAX_REGENS} trocas de imagem por carrossel`);
+      url = await store("ia.jpg", await generate(p.prompt, p.kind));
     }
     // jsonb_set atômico: várias imagens chegam em paralelo
     await sql`update carousels set images = jsonb_set(images, ${[key]}, to_jsonb(${url}::text)) where id = ${id}`;

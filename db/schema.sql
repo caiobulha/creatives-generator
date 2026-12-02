@@ -4,5 +4,7 @@ create table if not exists carousels (
   created_at timestamptz not null default now(),
   product jsonb not null,
   spec jsonb not null,
-  images jsonb not null default '{}'
+  images jsonb not null default '{}',
+  regens int not null default 0 -- trocas de imagem já feitas (limite no código)
 );
+alter table carousels add column if not exists regens int not null default 0;
