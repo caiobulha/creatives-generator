@@ -1,10 +1,12 @@
 "use client";
-import { toBlob } from "html-to-image";
+import { toJpeg } from "html-to-image";
 import Link from "next/link";
 import { use, useCallback, useEffect, useRef, useState } from "react";
-import { keys, type Images, type Row, type Spec } from "@/lib/schema";
+import { keys, type Row, type Spec } from "@/lib/schema";
+import { STYLES, type StyleId } from "@/lib/styles";
 
 const QW = 540, QH = 720, W = 1080, H = 1440;
+const ROT = ["-2.5deg", "2deg", "1.5deg", "-2deg"]; // inclinação das dicas no estilo Feminino, para parecer colado à mão
 
 export default function Editor({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -60,16 +62,22 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
 
   const pending = Object.values(busy).some(Boolean);
 
+  function setStyle(style: StyleId) {
+    setRow((r) => r && { ...r, style });
+    fetch(`/api/carousels/${id}`, { method: "PATCH", body: JSON.stringify({ style }) });
+  }
+
   async function download() {
     setMsg("Preparando as imagens…");
     const files: File[] = [];
     for (const [i, node] of slides.current.entries()) {
       if (!node) continue;
-      const blob = await toBlob(node, {
-        width: W, height: H, pixelRatio: 1, type: "image/jpeg", quality: 0.92,
+      // JPEG de verdade: o TikTok recusa PNG (toBlob ignora o type e sempre gera PNG)
+      const url = await toJpeg(node, {
+        width: W, height: H, pixelRatio: 1, quality: 0.92, backgroundColor: "#ffffff",
         style: { transform: "none" }, // a miniatura é escalada; o arquivo sai em tamanho real
       });
-      files.push(new File([blob!], `slide_${i + 1}.jpg`, { type: "image/jpeg" }));
+      files.push(new File([await (await fetch(url)).blob()], `slide_${i + 1}.jpg`, { type: "image/jpeg" }));
     }
     // celular: a folha de compartilhar tem "Salvar imagens", que manda direto para as Fotos, na ordem
     if (navigator.canShare?.({ files })) {
@@ -99,9 +107,10 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
     );
   };
 
-  const text = (value: string, onSave: (v: string) => void, top: number, left: number, size: number, width: number) => (
-    <div className="txt" contentEditable suppressContentEditableWarning spellCheck={false}
-      style={{ top, left, fontSize: size, width, ["--stroke" as string]: `${2 * Math.max(3, Math.floor(size / 12))}px` }}
+  // cls: tip | title | hook (cada estilo desenha de um jeito); rot só é usado no estilo Feminino
+  const text = (value: string, onSave: (v: string) => void, top: number, left: number, size: number, width: number, cls: string, rot = "0deg") => (
+    <div className={`txt ${cls}`} contentEditable suppressContentEditableWarning spellCheck={false}
+      style={{ top, left, maxWidth: width, ["--fs" as string]: `${size}px`, ["--rot" as string]: rot, ["--stroke" as string]: `${2 * Math.max(3, Math.floor(size / 12))}px` }}
       onBlur={(e) => { const v = e.currentTarget.innerText.trim(); if (v !== value) onSave(v); }}>
       {value}
     </div>
@@ -117,21 +126,27 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
         <span className="muted" role="status">{pending ? "Gerando imagens…" : msg}</span>
       </div>
 
+      <div className="styles" role="radiogroup" aria-label="Estilo do carrossel">
+        {(Object.entries(STYLES) as [StyleId, string][]).map(([sid, name]) => (
+          <button key={sid} role="radio" aria-checked={row.style === sid} className={`chip${row.style === sid ? " on" : ""}`} onClick={() => setStyle(sid)}>{name}</button>
+        ))}
+      </div>
+
       <div className="strip">
         {/* capa + 5 slides do Sonnet (o último tem um quadrante só: foto inteira) */}
         {[null, ...spec.slides].map((s, i) => (
           <div className="frame" key={i}>
             <span className="num">{i + 1}</span>
-            <div className="slide" ref={(el) => { slides.current[i] = el; }}>
+            <div className={`slide t-${row.style}`} ref={(el) => { slides.current[i] = el; }}>
               {s === null ? (
                 <>
                   {tile("cover", 0, 0, true)}
-                  {text(spec.cover.hook, (v) => edit((x) => { x.cover.hook = v; }), H * 0.62, W / 2, 76, W - 120)}
+                  {text(spec.cover.hook, (v) => edit((x) => { x.cover.hook = v; }), H * 0.62, W / 2, 76, W - 120, "hook")}
                 </>
               ) : s.quads.length === 1 ? (
                 <>
                   {tile(`s${i - 1}q0`, 0, 0, true)}
-                  {text(s.title, (v) => edit((x) => { x.slides[i - 1].title = v; }), H * 0.62, W / 2, 76, W - 120)}
+                  {text(s.title, (v) => edit((x) => { x.slides[i - 1].title = v; }), H * 0.62, W / 2, 76, W - 120, "hook")}
                 </>
               ) : (
                 <>
@@ -141,11 +156,11 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
                       <div key={qi}>
                         {tile(`s${i - 1}q${qi}`, x, y, false)}
                         {/* dicas de cima acima do título; as de baixo no rodapé */}
-                        {text(q.tip, (v) => edit((t) => { t.slides[i - 1].quads[qi].tip = v; }), y + (qi < 2 ? QH - 170 : QH - 110), x + QW / 2, 46, QW - 50)}
+                        {text(q.tip, (v) => edit((t) => { t.slides[i - 1].quads[qi].tip = v; }), y + (qi < 2 ? QH - 170 : QH - 110), x + QW / 2, 46, QW - 50, "tip", ROT[qi])}
                       </div>
                     );
                   })}
-                  {text(s.title, (v) => edit((x) => { x.slides[i - 1].title = v; }), H / 2 + 10, W / 2, 68, W - 80)}
+                  {text(s.title, (v) => edit((x) => { x.slides[i - 1].title = v; }), H / 2 + 10, W / 2, 68, W - 80, "title")}
                 </>
               )}
             </div>

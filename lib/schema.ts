@@ -19,7 +19,7 @@ export type Spec = z.infer<typeof Carousel>;
 // No app cada foto ganha a URL da imagem; "cover" e "s{slide}q{quad}" são as chaves
 export type Images = Record<string, string>;
 export type Product = { title: string; image: string };
-export type Row = { id: string; product: Product; spec: Spec; images: Images };
+export type Row = { id: string; product: Product; spec: Spec; images: Images; style: string };
 
 export const keys = (spec: Spec) => [
   "cover",

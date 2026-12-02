@@ -3,7 +3,9 @@ import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { neon } from "@neondatabase/serverless";
 import { put } from "@vercel/blob";
+import { z } from "zod";
 import { Carousel, type Product, type Spec } from "./schema";
+import { STYLES, type StyleId } from "./styles";
 import { PROMPT } from "./prompt";
 
 export const sql = neon(process.env.DATABASE_URL!);
@@ -36,21 +38,25 @@ export async function readProduct(link: string): Promise<Product> {
   throw new Error("Não consegui ler o produto desse link");
 }
 
-export async function writeCarousel(product: Product): Promise<Spec> {
+// o Sonnet também sugere o estilo visual pelo nicho; ele vai para a coluna style, não para o texto
+const Written = Carousel.extend({ style: z.enum(Object.keys(STYLES) as [StyleId, ...StyleId[]]) });
+
+export async function writeCarousel(product: Product): Promise<{ spec: Spec; style: StyleId }> {
   const r = await claude.beta.messages.parse({
     model: "claude-sonnet-5-5",
     max_tokens: 16000,
     system: PROMPT,
     messages: [{ role: "user", content: `Produto:\n${product.title}` }],
-    output_format: zodOutputFormat(Carousel),
+    output_format: zodOutputFormat(Written),
     // se o Sonnet recusar, o servidor tenta outro modelo na mesma chamada
     betas: ["server-side-fallback-2026-07-01"],
     fallbacks: "default",
   });
   if (r.stop_reason === "refusal" || !r.parsed_output) throw new Error("A IA não conseguiu escrever esse carrossel");
   // o prompt pede 3 a 5, mas o Instagram recusa mais de 5: garante aqui
-  r.parsed_output.hashtags = r.parsed_output.hashtags.slice(0, 5);
-  return r.parsed_output;
+  const { style, ...spec } = r.parsed_output;
+  spec.hashtags = spec.hashtags.slice(0, 5);
+  return { spec, style };
 }
 
 const STYLE = {

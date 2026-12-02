@@ -8,6 +8,7 @@ create table if not exists carousels (
   regens int not null default 0 -- trocas de imagem já feitas (limite no código)
 );
 alter table carousels add column if not exists regens int not null default 0;
+alter table carousels add column if not exists style text not null default 'classico'; -- ver lib/styles.ts
 
 create table if not exists users (
   id uuid primary key default gen_random_uuid(),
