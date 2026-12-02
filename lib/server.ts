@@ -6,7 +6,7 @@ import { put } from "@vercel/blob";
 import { z } from "zod";
 import { Carousel, type Product, type Spec } from "./schema";
 import { STYLES, type StyleId } from "./styles";
-import type { LayoutId } from "./layouts";
+import { LAYOUTS, type LayoutId } from "./layouts";
 import { systemPrompt } from "./prompt";
 
 export const sql = neon(process.env.DATABASE_URL!);
@@ -39,25 +39,47 @@ export async function readProduct(link: string): Promise<Product> {
   throw new Error("Não consegui ler o produto desse link");
 }
 
-// o Sonnet também sugere o estilo visual pelo nicho; ele vai para a coluna style, não para o texto
-const Written = Carousel.extend({ style: z.enum(Object.keys(STYLES) as [StyleId, ...StyleId[]]) });
-
-export async function writeCarousel(product: Product, layout: LayoutId): Promise<{ spec: Spec; style: StyleId }> {
+export async function writeCarousel(product: Product, layout: LayoutId): Promise<Spec> {
   const r = await claude.beta.messages.parse({
     model: "claude-sonnet-5-5",
     max_tokens: 16000,
     system: systemPrompt(layout),
     messages: [{ role: "user", content: `Produto:\n${product.title}` }],
-    output_format: zodOutputFormat(Written),
+    output_format: zodOutputFormat(Carousel),
     // se o Sonnet recusar, o servidor tenta outro modelo na mesma chamada
     betas: ["server-side-fallback-2026-07-01"],
     fallbacks: "default",
   });
   if (r.stop_reason === "refusal" || !r.parsed_output) throw new Error("A IA não conseguiu escrever esse carrossel");
-  // o prompt pede 3 a 5, mas o Instagram recusa mais de 5: garante aqui
-  const { style, ...spec } = r.parsed_output;
-  spec.hashtags = spec.hashtags.slice(0, 5);
-  return { spec, style };
+  const spec = r.parsed_output;
+  spec.hashtags = spec.hashtags.slice(0, 5); // o prompt pede 3 a 5, mas o Instagram recusa mais de 5
+  return spec;
+}
+
+const Recommendation = z.object({
+  layout: z.enum(Object.keys(LAYOUTS) as [LayoutId, ...LayoutId[]]),
+  style: z.enum(Object.keys(STYLES) as [StyleId, ...StyleId[]]),
+  why: z.string(),
+});
+export const DEFAULT_PICK = { layout: "mosaico", style: "tiktok", why: "" } as const;
+
+/** Haiku sugere formato e estilo pelo produto (centavos de centavo). Só sugere: quem escolhe é o usuário. */
+export async function recommend(product: Product): Promise<z.infer<typeof Recommendation>> {
+  try {
+    const r = await claude.messages.parse({
+      model: "claude-haiku-5-5",
+      max_tokens: 2000,
+      system: `Você recomenda o formato e o estilo visual de um carrossel de TikTok para afiliados do TikTok Shop Brasil, pelo produto.
+Formatos: ${Object.entries(LAYOUTS).map(([id, l]) => `"${id}" (${l.name}: ${l.desc})`).join("; ")}.
+Estilos: "tiktok" (texto nativo do TikTok, combina com tudo, principalmente Mosaico), "classico" (texto branco com contorno), "minimal" (preto e branco, autocuidado masculino, tecnologia), "light" (claro, casa, cozinha, bem-estar), "feminino" (skincare, beleza, moda feminina), "caderno" (feito à mão, estudos, organização, maternidade), "revista" (editorial, moda e beleza premium, decoração), "bold" (preto e verde-limão, academia, suplementos, games).
+"why": uma frase curta em PT-BR (até 80 caracteres) dizendo por que combina com o produto.`,
+      messages: [{ role: "user", content: `Produto: ${product.title}` }],
+      output_config: { format: zodOutputFormat(Recommendation), effort: "low" },
+    });
+    return r.stop_reason !== "refusal" && r.parsed_output ? r.parsed_output : DEFAULT_PICK;
+  } catch {
+    return DEFAULT_PICK; // recomendação é opcional: se falhar, segue com o padrão
+  }
 }
 
 const STYLE = {

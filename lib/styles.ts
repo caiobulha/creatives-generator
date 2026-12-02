@@ -12,3 +12,15 @@ export const STYLES = {
 
 export type StyleId = keyof typeof STYLES;
 export const isStyle = (s: unknown): s is StyleId => typeof s === "string" && s in STYLES;
+
+// miniatura de cada estilo (um slide de Mosaico real) para a escolha na criação
+export const STYLE_PREVIEW: Record<StyleId, string> = {
+  tiktok: "/examples/mosaico/slide_2.jpg",
+  classico: "/demo/fita_2.jpg",
+  minimal: "/demo/minimal_2.jpg",
+  light: "/demo/light_3.jpg",
+  feminino: "/demo/feminino_2.jpg",
+  caderno: "/demo/caderno_2.jpg",
+  revista: "/demo/revista_2.jpg",
+  bold: "/demo/bold_3.jpg",
+};

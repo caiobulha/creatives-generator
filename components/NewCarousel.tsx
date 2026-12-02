@@ -4,14 +4,23 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { LAYOUTS, type LayoutId } from "@/lib/layouts";
 import { PLANS } from "@/lib/plans";
+import { STYLES, STYLE_PREVIEW, type StyleId } from "@/lib/styles";
 
 const cheapest = Math.min(...Object.values(PLANS).filter((p) => p.price).map((p) => p.price / p.quota));
 
+type Pick = { product: { title: string; image: string }; layout: LayoutId; style: StyleId; why: string };
+
+// recomendado primeiro; o resto na ordem de sempre
+const sorted = <T extends string>(ids: T[], first: T) => [first, ...ids.filter((x) => x !== first)];
+
+/** Passo 1: cola o link (a IA lê o produto e recomenda). Passo 2: o usuário escolhe formato e estilo e gera. */
 export default function NewCarousel({ left }: { left: number }) {
   const router = useRouter();
   const [link, setLink] = useState("");
+  const [rec, setRec] = useState<Pick | null>(null);
   const [layout, setLayout] = useState<LayoutId>("mosaico");
-  const [busy, setBusy] = useState(false);
+  const [style, setStyle] = useState<StyleId>("tiktok");
+  const [busy, setBusy] = useState<"" | "reading" | "writing">("");
   const [error, setError] = useState<{ text: string; upgrade?: boolean } | null>(null);
 
   if (left <= 0) return (
@@ -22,39 +31,83 @@ export default function NewCarousel({ left }: { left: number }) {
     </div>
   );
 
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    setBusy(true);
+  async function post(path: string, body: object) {
     setError(null);
-    const r = await fetch("/api/carousels", { method: "POST", body: JSON.stringify({ link, layout }) });
+    const r = await fetch(path, { method: "POST", body: JSON.stringify(body) });
     const data = await r.json();
-    if (r.ok) return router.push(`/c/${data.id}`);
-    setError({ text: data.error, upgrade: data.upgrade });
-    setBusy(false);
+    if (!r.ok) setError({ text: data.error, upgrade: data.upgrade });
+    return r.ok ? data : null;
   }
 
+  async function read(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy("reading");
+    const data: Pick | null = await post("/api/recommend", { link });
+    if (data) { setRec(data); setLayout(data.layout); setStyle(data.style); }
+    setBusy("");
+  }
+
+  async function generate() {
+    setBusy("writing");
+    const data = await post("/api/carousels", { link, layout, style });
+    if (data) return router.push(`/c/${data.id}`);
+    setBusy("");
+  }
+
+  const tag = (on: boolean) => on && <span className="rec">Recomendado</span>;
+
   return (
-    <form onSubmit={submit} className="card new">
-      <label htmlFor="link"><strong>Cole o link do produto do TikTok Shop</strong></label>
-      <p className="muted small">No app: abra o produto → Compartilhar → Copiar link.</p>
-      <fieldset className="layouts" disabled={busy}>
-        <legend className="small"><strong>Formato</strong> · <Link href="/exemplos">ver exemplos</Link></legend>
-        {(Object.entries(LAYOUTS) as [LayoutId, (typeof LAYOUTS)[LayoutId]][]).map(([id, l]) => (
-          <label key={id} className={`layout${layout === id ? " on" : ""}`}>
-            <input type="radio" name="layout" value={id} checked={layout === id} onChange={() => setLayout(id)} />
+    <div className="card new">
+      <form onSubmit={read} className="stack">
+        <label htmlFor="link"><strong>Cole o link do produto do TikTok Shop</strong></label>
+        <p className="muted small">No app: abra o produto → Compartilhar → Copiar link.</p>
+        <div className="row">
+          <input id="link" className="field" value={link} onChange={(e) => { setLink(e.target.value); setRec(null); }}
+            placeholder="https://vt.tiktok.com/..." inputMode="url" autoComplete="off" required disabled={!!busy} />
+          {!rec && <button className="btn primary" disabled={!!busy}>{busy === "reading" ? "Lendo o produto…" : "Continuar"}</button>}
+        </div>
+      </form>
+
+      {rec && (
+        <>
+          <div className="product">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/examples/${id}/slide_2.jpg`} alt="" width={90} height={120} loading="lazy" />
-            <span><strong>{l.name}</strong><span className="muted small">{l.desc}</span></span>
-          </label>
-        ))}
-      </fieldset>
-      <div className="row">
-        <input id="link" className="field" value={link} onChange={(e) => setLink(e.target.value)}
-          placeholder="https://vt.tiktok.com/..." inputMode="url" autoComplete="off" required disabled={busy} />
-        <button className="btn primary" disabled={busy}>{busy ? "Escrevendo…" : "Gerar carrossel"}</button>
-      </div>
-      {busy && <p className="muted small" role="status">A IA está lendo o produto e escrevendo as dicas. Leva uns 30 segundos.</p>}
+            <img src={rec.product.image} alt="" referrerPolicy="no-referrer" />
+            <span><strong>{rec.product.title}</strong>{rec.why && <span className="muted small">Recomendação: {rec.why}</span>}</span>
+          </div>
+
+          <fieldset className="layouts" disabled={!!busy}>
+            <legend className="small"><strong>Formato</strong> · <Link href="/exemplos">ver exemplos</Link></legend>
+            {sorted(Object.keys(LAYOUTS) as LayoutId[], rec.layout).map((id) => (
+              <label key={id} className={`layout${layout === id ? " on" : ""}`}>
+                <input type="radio" name="layout" value={id} checked={layout === id} onChange={() => setLayout(id)} />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/examples/${id}/slide_2.jpg`} alt="" width={90} height={120} loading="lazy" />
+                <span><strong>{LAYOUTS[id].name} {tag(id === rec.layout)}</strong><span className="muted small">{LAYOUTS[id].desc}</span></span>
+              </label>
+            ))}
+          </fieldset>
+
+          {layout !== "notas" && ( // Notas tem visual próprio
+            <fieldset className="stylepick" disabled={!!busy}>
+              <legend className="small"><strong>Estilo</strong> · dá para trocar depois no editor</legend>
+              {sorted(Object.keys(STYLES) as StyleId[], rec.style).map((id) => (
+                <label key={id} className={`sp${style === id ? " on" : ""}`}>
+                  <input type="radio" name="style" value={id} checked={style === id} onChange={() => setStyle(id)} />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={STYLE_PREVIEW[id]} alt="" width={120} height={160} loading="lazy" />
+                  <span>{STYLES[id]}</span>
+                  {tag(id === rec.style)}
+                </label>
+              ))}
+            </fieldset>
+          )}
+
+          <button className="btn primary lg" onClick={generate} disabled={!!busy}>{busy === "writing" ? "Escrevendo…" : "Gerar carrossel"}</button>
+          {busy === "writing" && <p className="muted small" role="status">A IA está escrevendo as dicas. Leva uns 30 segundos.</p>}
+        </>
+      )}
       {error && <p className="error small" role="alert">{error.text}{error.upgrade && <> · <Link href="/precos">ver planos</Link></>}</p>}
-    </form>
+    </div>
   );
 }

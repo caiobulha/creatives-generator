@@ -246,3 +246,17 @@ select { font: inherit; border: 1px solid var(--line); border-radius: 8px; paddi
 .layout span { display: grid; gap: 2px; }
 .example { margin: 28px 0 36px; } .example h2 { margin-bottom: 4px; }
 .thumb .ph.note { filter: none; background: #fffdf7; border: 1px solid var(--line); padding: 14px; font-weight: 800; font-size: 15px; line-height: 1.25; display: block; overflow: hidden; }
+
+/* criação em 2 passos */
+.new .product { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: center; padding: 10px; border-radius: 12px; background: var(--soft); }
+.new .product img { width: 64px; height: 64px; object-fit: contain; background: #fff; border-radius: 8px; }
+.new .product span { display: grid; gap: 2px; }
+.rec { display: inline-block; vertical-align: middle; margin-left: 6px; background: var(--orange); color: #fff; font-size: 11px; font-weight: 700; border-radius: 99px; padding: 2px 8px; }
+.stylepick { border: 0; padding: 0; margin: 6px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.stylepick legend { margin-bottom: 6px; }
+.sp { position: relative; display: grid; gap: 4px; justify-items: center; text-align: center; font-size: 13px; font-weight: 600; border: 1px solid var(--line); border-radius: 12px; padding: 6px; cursor: pointer; }
+.sp.on { border-color: var(--orange); background: #fff6f2; }
+.sp input { position: absolute; opacity: 0; pointer-events: none; }
+.sp:focus-within { outline: 2px solid var(--orange); outline-offset: 1px; }
+.sp img { width: 100%; aspect-ratio: 3 / 4; height: auto; object-fit: cover; border-radius: 8px; }
+.sp .rec { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); margin: 0; }
