@@ -25,8 +25,8 @@ export async function sendCode(email: string) {
   if (!rows.length) throw new Error("Espere 1 minuto para pedir outro código");
 
   if (!process.env.RESEND_API_KEY) {
-    if (process.env.NODE_ENV === "production") throw new Error("Envio de e-mail não configurado");
-    console.log(`[dev] código de login para ${email}: ${code}`);
+    // shortcut: sem e-mail configurado o código só aparece nos logs da Vercel (uso pessoal); para abrir a outras pessoas, configurar o Resend
+    console.log(`[login] código para ${email}: ${code}`);
     return;
   }
   const r = await fetch("https://api.resend.com/emails", {
