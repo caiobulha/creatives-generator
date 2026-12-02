@@ -6,7 +6,8 @@ import { put } from "@vercel/blob";
 import { z } from "zod";
 import { Carousel, type Product, type Spec } from "./schema";
 import { STYLES, type StyleId } from "./styles";
-import { PROMPT } from "./prompt";
+import type { LayoutId } from "./layouts";
+import { systemPrompt } from "./prompt";
 
 export const sql = neon(process.env.DATABASE_URL!);
 
@@ -41,11 +42,11 @@ export async function readProduct(link: string): Promise<Product> {
 // o Sonnet também sugere o estilo visual pelo nicho; ele vai para a coluna style, não para o texto
 const Written = Carousel.extend({ style: z.enum(Object.keys(STYLES) as [StyleId, ...StyleId[]]) });
 
-export async function writeCarousel(product: Product): Promise<{ spec: Spec; style: StyleId }> {
+export async function writeCarousel(product: Product, layout: LayoutId): Promise<{ spec: Spec; style: StyleId }> {
   const r = await claude.beta.messages.parse({
     model: "claude-sonnet-5-5",
     max_tokens: 16000,
-    system: PROMPT,
+    system: systemPrompt(layout),
     messages: [{ role: "user", content: `Produto:\n${product.title}` }],
     output_format: zodOutputFormat(Written),
     // se o Sonnet recusar, o servidor tenta outro modelo na mesma chamada

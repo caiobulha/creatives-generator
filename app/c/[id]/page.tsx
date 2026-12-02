@@ -2,7 +2,7 @@
 import { toJpeg } from "html-to-image";
 import Link from "next/link";
 import { use, useCallback, useEffect, useRef, useState } from "react";
-import { keys, type Row, type Spec } from "@/lib/schema";
+import { keys, promptFor, type Row, type Spec } from "@/lib/schema";
 import { STYLES, type StyleId } from "@/lib/styles";
 
 const QW = 540, QH = 720, W = 1080, H = 1440;
@@ -45,7 +45,10 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
   useEffect(() => {
     if (!row || started.current) return;
     started.current = true;
-    const todo = keys(row.spec).filter((k) => !row.images[k] && kindOf(row.spec, k) !== "product");
+    const todo = keys(row.spec).filter((k) => {
+      const p = promptFor(row.spec, k);
+      return !row.images[k] && p.prompt && p.kind !== "product" && p.kind !== "text"; // Notas e produto não geram foto
+    });
     const worker = async () => { for (let k; (k = todo.shift()); ) await image(k); };
     worker(); worker();
   }, [row, image]);
@@ -94,12 +97,13 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
     setMsg("");
   }
 
-  const tile = (key: string, x: number, y: number, full: boolean) => {
+  const tile = (key: string, x: number, y: number, w = QW, h = QH) => {
     const kind = kindOf(spec, key);
     const src = kind === "product" ? product.image : images[key];
+    const full = w === W && h === H;
     return (
-      <div key={key} className={`tile${full ? " full" : ""}${kind === "product" ? " product" : ""}${key === "cover" ? " bw" : ""}${sel === key ? " selected" : ""}`}
-        style={{ left: x, top: y, ["--trot" as string]: full ? "0deg" : ROT[+(key.split("q")[1] ?? 0)] }} onClick={() => setSel(key)} role="button" aria-label="Trocar imagem">
+      <div key={key} className={`tile${full ? " full" : ""}${w === W && !full ? " wide" : ""}${kind === "product" ? " product" : ""}${key === "cover" ? " bw" : ""}${sel === key ? " selected" : ""}`}
+        style={{ left: x, top: y, width: w, height: h, ["--trot" as string]: full ? "0deg" : ROT[+(key.split("q")[1] ?? 0)] }} onClick={() => setSel(key)} role="button" aria-label="Trocar imagem">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {src && <img src={src} alt="" crossOrigin="anonymous" />}
         {busy[key] && <div className="loading">gerando…</div>}
@@ -116,6 +120,86 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
     </div>
   );
 
+  // texto em fluxo (layout Notas), sem posição absoluta
+  const flow = (value: string, onSave: (v: string) => void, cls: string) => (
+    <div className={`ntxt ${cls}`} contentEditable suppressContentEditableWarning spellCheck={false}
+      onBlur={(e) => { const v = e.currentTarget.innerText.trim(); if (v !== value) onSave(v); }}>{value}</div>
+  );
+  const setTitle = (si: number) => (v: string) => edit((x) => { x.slides[si].title = v; });
+  const setTip = (si: number, qi: number) => (v: string) => edit((x) => { x.slides[si].quads[qi].tip = v; });
+  const last = spec.slides.length; // índice (na tira) do slide de fechamento
+  const layout = row.layout;
+
+  // um slide por layout; i = posição na tira (0 = capa), si = índice em spec.slides
+  function body(s: Spec["slides"][number] | null, i: number) {
+    const si = i - 1;
+    if (layout === "notas") return (
+      <div className="notes">
+        <div className="nbar"><span>‹ Notas</span><span>Concluído</span></div>
+        <div className="ndate">{new Date().toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" })}</div>
+        {s === null ? (
+          <>{flow(spec.cover.hook, (v) => edit((x) => { x.cover.hook = v; }), "ntitle big")}<div className="nhint">salva pra não esquecer →</div></>
+        ) : i === last ? (
+          <>{flow(s.title, setTitle(si), "ntitle big")}<div className="nhint">mais notas assim no perfil ✓</div></>
+        ) : (
+          <>
+            {flow(s.title, setTitle(si), "ntitle")}
+            <ul className="nlist">
+              {s.quads.map((q, qi) => (
+                <li key={qi}>
+                  <span className="ncheck" aria-hidden="true" />
+                  <div>
+                    {flow(q.tip, setTip(si, qi), "nitem")}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    {q.kind === "product" && <img className="nphoto" src={product.image} alt="" crossOrigin="anonymous" />}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </div>
+    );
+    if (s === null) return <>{tile("cover", 0, 0, W, H)}{text(spec.cover.hook, (v) => edit((x) => { x.cover.hook = v; }), H * 0.62, W / 2, 76, W - 120, "hook")}</>;
+    if (i === last || s.quads.length === 1 && layout !== "lista") return <>{tile(`s${si}q0`, 0, 0, W, H)}{text(s.title, setTitle(si), H * 0.62, W / 2, 76, W - 120, "hook")}</>;
+    if (layout === "lista") return (
+      <>
+        {tile(`s${si}q0`, 0, 0, W, H)}
+        {/* número escuro sobre a foto do produto, que tem fundo branco */}
+        <div className={`bignum${s.quads[0]?.kind === "product" ? " dark" : ""}`} aria-hidden="true">{i}</div>
+        {text(s.title, setTitle(si), H * 0.68, W / 2, 72, W - 140, "hook")}
+        {s.quads[0] && text(s.quads[0].tip, setTip(si, 0), H * 0.82, W / 2, 46, W - 160, "tip")}
+      </>
+    );
+    if (layout === "versus") return (
+      <>
+        {s.quads.slice(0, 2).map((q, qi) => (
+          <div key={qi}>
+            {tile(`s${si}q${qi}`, 0, qi * QH, W, QH)}
+            <span className={`vs ${qi ? "yes" : "no"}`} style={{ top: qi * QH + 40 }}>{qi ? "✓ PREFIRA" : "✕ EVITE"}</span>
+            {text(q.tip, setTip(si, qi), qi * QH + QH - 110, W / 2, 50, W - 120, "tip", ROT[qi])}
+          </div>
+        ))}
+        {text(s.title, setTitle(si), H / 2, W / 2, 68, W - 80, "title")}
+      </>
+    );
+    return (
+      <>
+        {s.quads.map((q, qi) => {
+          const x = (qi % 2) * QW, y = Math.floor(qi / 2) * QH;
+          return (
+            <div key={qi}>
+              {tile(`s${si}q${qi}`, x, y)}
+              {/* dicas de cima acima do título; as de baixo no rodapé */}
+              {text(q.tip, setTip(si, qi), y + (qi < 2 ? QH - 170 : QH - 110), x + QW / 2, 46, QW - 50, "tip", ROT[qi])}
+            </div>
+          );
+        })}
+        {text(s.title, setTitle(si), H / 2 + 10, W / 2, 68, W - 80, "title")}
+      </>
+    );
+  }
+
   return (
     <main>
       <Link href="/app" className="small">← Meus carrosséis</Link>
@@ -126,43 +210,19 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
         <span className="muted" role="status">{pending ? "Gerando imagens…" : msg}</span>
       </div>
 
-      <div className="styles" role="radiogroup" aria-label="Estilo do carrossel">
+      {layout !== "notas" && <div className="styles" role="radiogroup" aria-label="Estilo do carrossel">
         {(Object.entries(STYLES) as [StyleId, string][]).map(([sid, name]) => (
           <button key={sid} role="radio" aria-checked={row.style === sid} className={`chip${row.style === sid ? " on" : ""}`} onClick={() => setStyle(sid)}>{name}</button>
         ))}
-      </div>
+      </div>}
 
       <div className="strip">
-        {/* capa + 5 slides do Sonnet (o último tem um quadrante só: foto inteira) */}
+        {/* capa + slides do Sonnet; o último é sempre o fechamento */}
         {[null, ...spec.slides].map((s, i) => (
           <div className="frame" key={i}>
             <span className="num">{i + 1}</span>
-            <div className={`slide t-${row.style}`} ref={(el) => { slides.current[i] = el; }}>
-              {s === null ? (
-                <>
-                  {tile("cover", 0, 0, true)}
-                  {text(spec.cover.hook, (v) => edit((x) => { x.cover.hook = v; }), H * 0.62, W / 2, 76, W - 120, "hook")}
-                </>
-              ) : s.quads.length === 1 ? (
-                <>
-                  {tile(`s${i - 1}q0`, 0, 0, true)}
-                  {text(s.title, (v) => edit((x) => { x.slides[i - 1].title = v; }), H * 0.62, W / 2, 76, W - 120, "hook")}
-                </>
-              ) : (
-                <>
-                  {s.quads.map((q, qi) => {
-                    const x = (qi % 2) * QW, y = Math.floor(qi / 2) * QH;
-                    return (
-                      <div key={qi}>
-                        {tile(`s${i - 1}q${qi}`, x, y, false)}
-                        {/* dicas de cima acima do título; as de baixo no rodapé */}
-                        {text(q.tip, (v) => edit((t) => { t.slides[i - 1].quads[qi].tip = v; }), y + (qi < 2 ? QH - 170 : QH - 110), x + QW / 2, 46, QW - 50, "tip", ROT[qi])}
-                      </div>
-                    );
-                  })}
-                  {text(s.title, (v) => edit((x) => { x.slides[i - 1].title = v; }), H / 2 + 10, W / 2, 68, W - 80, "title")}
-                </>
-              )}
+            <div className={`slide ${layout === "notas" ? "t-notas" : `t-${row.style}`} l-${layout}`} ref={(el) => { slides.current[i] = el; }}>
+              {body(s, i)}
             </div>
           </div>
         ))}

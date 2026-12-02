@@ -3,7 +3,7 @@ import { z } from "zod";
 // Formato que o Sonnet devolve (structured outputs garante o schema)
 export const Quad = z.object({
   tip: z.string(),
-  kind: z.enum(["person", "object", "product"]),
+  kind: z.enum(["person", "object", "product", "text"]), // text: layout Notas, sem foto
   query: z.string(),
   stock: z.boolean(),
   ai_prompt: z.string(),
@@ -19,14 +19,14 @@ export type Spec = z.infer<typeof Carousel>;
 // No app cada foto ganha a URL da imagem; "cover" e "s{slide}q{quad}" são as chaves
 export type Images = Record<string, string>;
 export type Product = { title: string; image: string };
-export type Row = { id: string; product: Product; spec: Spec; images: Images; style: string };
+export type Row = { id: string; product: Product; spec: Spec; images: Images; style: string; layout: string };
 
 export const keys = (spec: Spec) => [
   "cover",
   ...spec.slides.flatMap((s, si) => s.quads.map((_, qi) => `s${si}q${qi}`)),
 ];
 
-export function promptFor(spec: Spec, key: string): { prompt: string; kind: "person" | "object" | "cover" | "product" } {
+export function promptFor(spec: Spec, key: string): { prompt: string; kind: "person" | "object" | "cover" | "product" | "text" } {
   if (key === "cover") return { prompt: spec.cover.ai_prompt, kind: "cover" };
   const [, si, qi] = key.match(/^s(\d+)q(\d+)$/)!.map(Number);
   const q = spec.slides[si].quads[qi];

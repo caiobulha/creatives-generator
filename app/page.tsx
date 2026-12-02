@@ -27,11 +27,13 @@ export default async function Home() {
         ))}
       </div>
 
+      <p className="center small"><a href="/exemplos">Ver carrosséis completos de exemplo →</a></p>
+
       <section>
         <h2>Como funciona</h2>
         <ol className="steps">
           <li><strong>Cole o link</strong><span>Do produto que você já divulga no TikTok Shop.</span></li>
-          <li><strong>A IA monta tudo</strong><span>Capa com gancho, 4 slides de dicas e fechamento. O produto entra como uma das dicas.</span></li>
+          <li><strong>Escolha o formato</strong><span>Mosaico 2x2, Lista numerada, Evite x Prefira ou Notas do celular. A IA escreve o carrossel e o produto entra como uma das dicas.</span></li>
           <li><strong>Edite e baixe</strong><span>Mude qualquer texto ou foto e salve os slides direto na galeria.</span></li>
         </ol>
       </section>

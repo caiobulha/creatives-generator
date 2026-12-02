@@ -9,6 +9,7 @@ create table if not exists carousels (
 );
 alter table carousels add column if not exists regens int not null default 0;
 alter table carousels add column if not exists style text not null default 'classico'; -- ver lib/styles.ts
+alter table carousels add column if not exists layout text not null default 'mosaico'; -- ver lib/layouts.ts
 
 create table if not exists users (
   id uuid primary key default gen_random_uuid(),

@@ -16,6 +16,6 @@ export async function usage(user: Pick<User, "id" | "plan">) {
 /** Carrossel do usuário (ou qualquer um, se admin). */
 export async function ownCarousel(user: User, id: string) {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
-  const [row] = await sql`select id, user_id, product, spec, images, style from carousels where id = ${id}`;
+  const [row] = await sql`select id, user_id, product, spec, images, style, layout from carousels where id = ${id}`;
   return row && (row.user_id === user.id || user.admin) ? row : null;
 }

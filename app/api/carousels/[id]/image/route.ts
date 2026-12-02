@@ -29,7 +29,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       const body = await req.json();
       key = String(body.key);
       const p = promptFor(row.spec as Spec, key);
-      if (p.kind === "product") throw new Error("O quadrante do produto usa a foto real");
+      if (p.kind === "product" || p.kind === "text" || !p.prompt) throw new Error("Este quadrante não tem foto gerada");
       // reserva antes de gastar: trocar uma imagem que já existe conta no limite (atômico contra cliques em paralelo)
       const ok = await sql`update carousels set regens = regens + (case when jsonb_exists(images, ${key}) then 1 else 0 end)
         where id = ${id} and (not jsonb_exists(images, ${key}) or regens < ${MAX_REGENS}) returning id`;

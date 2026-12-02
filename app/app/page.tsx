@@ -11,7 +11,7 @@ export default async function AppHome() {
   const user = await requireUser("/app");
   const u = await usage(user);
   const list = await sql`
-    select id, created_at, product->>'title' as title, spec->'cover'->>'hook' as hook, images->>'cover' as cover
+    select id, created_at, layout, product->>'title' as title, spec->'cover'->>'hook' as hook, images->>'cover' as cover
     from carousels where user_id = ${user.id} order by created_at desc limit 60`;
   const plan = PLANS[user.plan];
 
@@ -35,7 +35,7 @@ export default async function AppHome() {
           {list.map((c) => (
             <Link key={c.id} href={`/c/${c.id}`} className="thumb">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              {c.cover ? <img src={c.cover} alt="" /> : <span className="ph" />}
+              {c.cover ? <img src={c.cover} alt="" /> : <span className="ph note">{c.layout === "notas" ? c.hook : ""}</span>}
               <span className="hook">{c.hook}</span>
               <span className="muted small">{c.title}</span>
             </Link>

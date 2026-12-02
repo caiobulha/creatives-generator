@@ -195,3 +195,47 @@ th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--line); w
 tr.hl { background: #fff6f2; }
 form.inline { display: flex; gap: 6px; }
 select { font: inherit; border: 1px solid var(--line); border-radius: 8px; padding: 4px 6px; background: var(--bg); }
+
+/* layout Lista: número grande no canto */
+.bignum { position: absolute; top: 60px; left: 70px; z-index: 1; font-family: var(--font-slide), sans-serif; font-size: 190px; line-height: 1; color: #fff; -webkit-text-stroke: 14px #000; paint-order: stroke fill; }
+.t-minimal .bignum, .t-bold .bignum { -webkit-text-stroke: 0; text-shadow: 0 4px 40px rgba(0, 0, 0, .6); }
+.t-bold .bignum { font-family: var(--font-condensed), sans-serif; color: #d7ff3a; }
+.t-light .bignum, .t-revista .bignum { -webkit-text-stroke: 0; color: #fff; text-shadow: 0 4px 30px rgba(0, 0, 0, .35); }
+.t-feminino .bignum, .t-revista .bignum { font-family: var(--font-serif), serif; font-style: italic; }
+.t-caderno .bignum { -webkit-text-stroke: 0; font-family: var(--font-hand), cursive; color: #1f2a4d; background: #ffe372; border-radius: 50%; width: 170px; height: 170px; display: grid; place-items: center; font-size: 130px; transform: rotate(-6deg); }
+.slide.l-lista .txt.tip { line-height: 1.2; font-size: var(--fs); } /* a explicação da Lista é frase inteira: não encolhe com o estilo */
+.slide .bignum.dark { color: #1a1d24; -webkit-text-stroke: 0; text-shadow: none; }
+
+/* layout Evite x Prefira: selos */
+.vs { position: absolute; left: 40px; z-index: 1; font-family: var(--font-slide), sans-serif; font-size: 38px; letter-spacing: .04em; color: #fff; padding: 10px 22px; border-radius: 999px; }
+.vs.no { background: #d92d20; }
+.vs.yes { background: #079455; }
+.t-caderno .vs, .t-feminino .vs { font-family: var(--font-hand), cursive; font-size: 46px; transform: rotate(-3deg); }
+
+/* layout Notas: imita o app Notas do celular (ignora o estilo) */
+.t-notas { background: #fffdf7; }
+.notes { position: absolute; inset: 0; padding: 80px 84px; font-family: -apple-system, var(--font-ui), sans-serif; color: #1c1c1e; display: flex; flex-direction: column; }
+.nbar { display: flex; justify-content: space-between; color: #e0a100; font-size: 46px; font-weight: 600; margin-bottom: 40px; }
+.ndate { color: #8e8e93; font-size: 34px; text-align: center; margin-bottom: 56px; }
+.ntxt { outline: none; }
+.ntxt:focus { box-shadow: 0 0 0 4px rgba(255, 90, 31, .5); border-radius: 6px; }
+.ntitle { font-size: 82px; font-weight: 800; line-height: 1.12; margin-bottom: 48px; }
+.ntitle.big { font-size: 112px; margin-top: 200px; }
+.nhint { color: #8e8e93; font-size: 44px; margin-top: 28px; }
+.nlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 38px; }
+.nlist li { display: grid; grid-template-columns: 64px 1fr; gap: 28px; align-items: start; }
+.ncheck { width: 58px; height: 58px; border-radius: 50%; border: 5px solid #c7c7cc; margin-top: 6px; }
+.nitem { font-size: 54px; line-height: 1.22; }
+.nphoto { display: block; width: 250px; height: 250px; object-fit: contain; background: #fff; border-radius: 22px; margin-top: 18px; border: 2px solid #ececec; }
+
+/* escolha de formato */
+.layouts { border: 0; padding: 0; margin: 6px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+.layouts legend { margin-bottom: 6px; }
+.layout { display: grid; grid-template-columns: 54px 1fr; gap: 10px; align-items: center; border: 1px solid var(--line); border-radius: 12px; padding: 8px; cursor: pointer; }
+.layout.on { border-color: var(--orange); background: #fff6f2; }
+.layout input { position: absolute; opacity: 0; pointer-events: none; }
+.layout:focus-within { outline: 2px solid var(--orange); outline-offset: 1px; }
+.layout img { width: 54px; height: 72px; object-fit: cover; border-radius: 6px; background: var(--soft); }
+.layout span { display: grid; gap: 2px; }
+.example { margin: 28px 0 36px; } .example h2 { margin-bottom: 4px; }
+.thumb .ph.note { filter: none; background: #fffdf7; border: 1px solid var(--line); padding: 14px; font-weight: 800; font-size: 15px; line-height: 1.25; display: block; overflow: hidden; }

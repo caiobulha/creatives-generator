@@ -9,6 +9,7 @@ export default async function Header() {
         <span className="dot" aria-hidden="true" />Carrinho Laranja
       </Link>
       <nav>
+        <Link href="/exemplos">Exemplos</Link>
         <Link href="/precos">Preços</Link>
         {user ? (
           <>
