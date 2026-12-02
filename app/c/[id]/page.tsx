@@ -150,21 +150,45 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
       {sel && <ImagePanel key={sel} spec={spec} k={sel} busy={!!busy[sel]} onGenerate={() => image(sel)} onUpload={(f) => image(sel, f)} onClose={() => setSel(null)} />}
 
       <div className="panel">
-        <label htmlFor="cap" className="muted">Legenda e hashtags</label>
-        <div style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
-          <div style={{ flex: 1, display: "grid", gap: 8 }}>
-            <textarea id="cap" className="field" rows={2} defaultValue={spec.caption} onBlur={(e) => edit((s) => { s.caption = e.target.value; })} />
-            <input id="tags" aria-label="Hashtags" className="field" defaultValue={spec.hashtags.join(" ")}
-              onBlur={(e) => edit((s) => { s.hashtags = e.target.value.split(/\s+/).filter(Boolean); })} />
-          </div>
-          {/* lê dos campos, não do estado: o texto pode ter acabado de ser editado */}
-          <button className="btn" onClick={() => {
-            const v = (id: string) => (document.getElementById(id) as HTMLInputElement).value.trim();
-            navigator.clipboard.writeText(`${v("cap")}\n\n${v("tags")}`).then(() => setMsg("Legenda copiada"));
-          }}>Copiar</button>
-        </div>
+        <CaptionBox spec={spec} onCopied={() => setMsg("Legenda copiada")}
+          onSave={(caption, hashtags) => edit((s) => { s.caption = caption; s.hashtags = hashtags; })} />
       </div>
     </main>
+  );
+}
+
+// limites do Instagram (2.200 caracteres, 5 hashtags); o TikTok aceita mais, então o menor vale para os dois
+const MAX_CHARS = 2200, MAX_TAGS = 5;
+
+function CaptionBox({ spec, onSave, onCopied }: {
+  spec: Spec; onSave: (caption: string, hashtags: string[]) => void; onCopied: () => void;
+}) {
+  const [cap, setCap] = useState(spec.caption);
+  const [tags, setTags] = useState(spec.hashtags.join(" "));
+  const list = tags.split(/\s+/).filter(Boolean);
+  const text = `${cap.trim()}\n\n${list.join(" ")}`;
+  const over = text.length > MAX_CHARS || list.length > MAX_TAGS;
+  const save = () => onSave(cap.trim(), list);
+  return (
+    <>
+      <label htmlFor="cap" className="muted">Legenda e hashtags</label>
+      <div style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
+        <div style={{ flex: 1, display: "grid", gap: 8 }}>
+          <textarea id="cap" className="field" rows={3} value={cap} onChange={(e) => setCap(e.target.value)} onBlur={save} />
+          <input id="tags" aria-label="Hashtags" className="field" value={tags} onChange={(e) => setTags(e.target.value)} onBlur={save} />
+        </div>
+        <button className="btn primary" disabled={over} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
+          onClick={() => navigator.clipboard.writeText(text).then(onCopied)}>
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+          </svg>
+          Copiar
+        </button>
+      </div>
+      <span className={over ? "error" : "muted"} aria-live="polite" style={{ fontSize: 14 }}>
+        {text.length}/{MAX_CHARS} caracteres · {list.length}/{MAX_TAGS} hashtags{over ? " (acima do limite do Instagram)" : ""}
+      </span>
+    </>
   );
 }
 
