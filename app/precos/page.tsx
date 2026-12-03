@@ -9,7 +9,7 @@ export default async function Precos() {
   return (
     <main>
       <div className="center">
-        <h1>Planos simples, sem surpresa</h1>
+        <h1>Criativos <span className="hl">QUE VENDEM</span>, por menos de R$ 2 cada</h1>
         <p className="muted">Comece com <strong>3 carrosséis grátis</strong>, sem cartão. Depois escolha quantos você quer por mês.</p>
       </div>
       <Pricing current={user?.plan} loggedIn={!!user} />

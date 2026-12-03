@@ -24,7 +24,7 @@ export default async function Home() {
         <div className="hero-in">
           <div className="hero-copy">
             <p className="eyebrow">Para afiliados do TikTok Shop</p>
-            <h1>Poste todo dia. <span className="hl">Venda mais</span> no carrinho laranja.</h1>
+            <h1>Criativos <span className="hl">QUE VENDEM</span> no TikTok Shop, prontos em minutos.</h1>
             <p className="lead">Quem posta mais tem mais chances de vender. Cole o link do produto e receba um carrossel pronto, com fotos, dicas, legenda e hashtags, em poucos minutos e sem abrir o Canva.</p>
             <div className="cta">
               <Link href={cta} className="btn primary lg">Criar meu primeiro carrossel grátis</Link>
@@ -72,7 +72,7 @@ export default async function Home() {
       </section>
 
       <section>
-        <h2>Por que funciona</h2>
+        <h2>Por que são criativos <span className="hl">QUE VENDEM</span></h2>
         <div className="features">
           <div><strong>Parece dica, não anúncio</strong><span>Lista de dicas prende a atenção, e o produto aparece como mais um conselho, de forma natural.</span></div>
           <div><strong>Gancho que faz passar o slide</strong><span>Toda capa abre com uma frase que faz a pessoa se reconhecer.</span></div>
@@ -92,7 +92,7 @@ export default async function Home() {
       <Faq />
 
       <section className="final">
-        <h2>Teste agora com um produto seu</h2>
+        <h2>Crie agora criativos que <span className="hl">REALMENTE VENDEM</span></h2>
         <Link href={cta} className="btn primary lg">Criar carrossel grátis</Link>
       </section>
     </main>

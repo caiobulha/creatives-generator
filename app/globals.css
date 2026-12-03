@@ -311,3 +311,4 @@ select { font: inherit; border: 1px solid var(--line); border-radius: 8px; paddi
 .voice legend { margin-bottom: 4px; }
 .check { display: flex; gap: 8px; align-items: center; font-size: 14px; }
 .check input { accent-color: var(--orange); width: 18px; height: 18px; }
+.hl { color: var(--orange); }

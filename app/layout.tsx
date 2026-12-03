@@ -16,7 +16,7 @@ const condensed = Anton({ subsets: ["latin"], weight: "400", variable: "--font-c
 const tiktok = TikTok_Sans({ subsets: ["latin"], weight: "600", variable: "--font-tiktok" });
 
 export const metadata: Metadata = {
-  title: "Carrinho Laranja",
+  title: "Carrinho Laranja · Criativos que vendem no TikTok Shop",
   description: "Cole o link do produto do TikTok Shop e receba um carrossel pronto para postar, com legenda e hashtags. 3 grátis.",
 };
 
