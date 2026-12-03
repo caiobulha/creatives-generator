@@ -127,6 +127,22 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
   );
   const setTitle = (si: number) => (v: string) => edit((x) => { x.slides[si].title = v; });
   const setTip = (si: number, qi: number) => (v: string) => edit((x) => { x.slides[si].quads[qi].tip = v; });
+  const setWhy = (si: number, qi: number) => (v: string) => edit((x) => { x.slides[si].quads[qi].why = v; });
+  // dica + o porquê embaixo, empilhados num bloco que cresce para cima a partir de `bottom` (não invade o título)
+  const tipWhy = (q: Spec["slides"][number]["quads"][number], si: number, qi: number, y: number, x: number, size: number, width: number, bottom: number) => {
+    if (!q.why) return text(q.tip, setTip(si, qi), y, x, size, width, "tip", ROT[qi]);
+    const part = (value: string, onSave: (v: string) => void, cls: string, fs: number) => (
+      <div className={`txt ${cls}`} contentEditable suppressContentEditableWarning spellCheck={false}
+        style={{ maxWidth: width, ["--fs" as string]: `${fs}px`, ["--rot" as string]: ROT[qi], ["--stroke" as string]: `${2 * Math.max(3, Math.floor(fs / 12))}px` }}
+        onBlur={(e) => { const v = e.currentTarget.innerText.trim(); if (v !== value) onSave(v); }}>{value}</div>
+    );
+    return (
+      <div className="tipbox" style={{ top: bottom, left: x }}>
+        {part(q.tip, setTip(si, qi), "tip", size)}
+        {part(q.why, setWhy(si, qi), "why", Math.round(size * 0.7))}
+      </div>
+    );
+  };
   const last = spec.slides.length; // índice (na tira) do slide de fechamento
   const layout = row.layout;
 
@@ -150,6 +166,7 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
                   <span className="ncheck" aria-hidden="true" />
                   <div>
                     {flow(q.tip, setTip(si, qi), "nitem")}
+                    {q.why && flow(q.why, setWhy(si, qi), "nwhy")}
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     {q.kind === "product" && <img className="nphoto" src={product.image} alt="" crossOrigin="anonymous" />}
                   </div>
@@ -177,7 +194,7 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
           <div key={qi}>
             {tile(`s${si}q${qi}`, 0, qi * QH, W, QH)}
             <span className={`vs ${qi ? "yes" : "no"}`} style={{ top: qi * QH + 40 }}>{qi ? "✓ PREFIRA" : "✕ EVITE"}</span>
-            {text(q.tip, setTip(si, qi), qi * QH + QH - 110, W / 2, 50, W - 120, "tip", ROT[qi])}
+            {tipWhy(q, si, qi, qi * QH + QH - 110, W / 2, 50, W - 120, qi * QH + QH - 40)}
           </div>
         ))}
         {text(s.title, setTitle(si), H / 2, W / 2, 68, W - 80, "title")}
@@ -191,7 +208,7 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
             <div key={qi}>
               {tile(`s${si}q${qi}`, x, y)}
               {/* dicas de cima acima do título; as de baixo no rodapé */}
-              {text(q.tip, setTip(si, qi), y + (qi < 2 ? QH - 170 : QH - 110), x + QW / 2, 46, QW - 50, "tip", ROT[qi])}
+              {tipWhy(q, si, qi, y + (qi < 2 ? QH - 170 : QH - 110), x + QW / 2, 46, QW - 50, y + (qi < 2 ? QH - 115 : QH - 40))}
             </div>
           );
         })}

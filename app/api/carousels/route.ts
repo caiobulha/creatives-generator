@@ -13,7 +13,8 @@ export async function POST(req: Request) {
   try {
     // shortcut: dois pedidos simultâneos podem passar 1 carrossel da cota; travar com contador atômico se virar abuso
     if ((await usage(user)).left <= 0) return Response.json({ error: "Seus carrosséis do plano acabaram", upgrade: true }, { status: 402 });
-    const { link, layout: l, style: st } = await req.json();
+    const { link, layout: l, style: st, angle: a, why } = await req.json();
+    const angle = typeof a === "string" ? a.trim().slice(0, 300) : ""; // texto livre do próprio usuário, só afeta o carrossel dele
     const layout = isLayout(l) ? l : "mosaico";
     const style = isStyle(st) ? st : "tiktok"; // escolhido pelo usuário (a IA só recomenda)
     const product = await readProduct(String(link ?? ""));
@@ -21,7 +22,7 @@ export async function POST(req: Request) {
     if (!photo?.ok) throw new Error("Não consegui baixar a foto do produto. Tente de novo");
     // copia a foto: o link do TikTok expira e não libera CORS para exportar o slide
     product.image = await store("produto.jpg", await photo.blob(), photo.headers.get("content-type") ?? "image/png");
-    const spec = await writeCarousel(product, layout);
+    const spec = await writeCarousel(product, layout, { angle, why: why === true });
     const [row] = await sql`insert into carousels (user_id, product, spec, style, layout) values (${user.id}, ${product}, ${spec}, ${style}, ${layout}) returning id`;
     return Response.json({ id: row.id });
   } catch (e) {

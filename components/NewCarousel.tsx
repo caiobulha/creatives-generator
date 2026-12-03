@@ -20,6 +20,8 @@ export default function NewCarousel({ left }: { left: number }) {
   const [rec, setRec] = useState<Pick | null>(null);
   const [layout, setLayout] = useState<LayoutId>("mosaico");
   const [style, setStyle] = useState<StyleId>("tiktok");
+  const [angle, setAngle] = useState("");
+  const [why, setWhy] = useState(false);
   const [busy, setBusy] = useState<"" | "reading" | "writing">("");
   const [error, setError] = useState<{ text: string; upgrade?: boolean } | null>(null);
 
@@ -49,7 +51,7 @@ export default function NewCarousel({ left }: { left: number }) {
 
   async function generate() {
     setBusy("writing");
-    const data = await post("/api/carousels", { link, layout, style });
+    const data = await post("/api/carousels", { link, layout, style, angle, why });
     if (data) return router.push(`/c/${data.id}`);
     setBusy("");
   }
@@ -102,6 +104,16 @@ export default function NewCarousel({ left }: { left: number }) {
               ))}
             </fieldset>
           )}
+
+          <fieldset className="voice" disabled={!!busy}>
+            <legend className="small"><strong>Seu jeito</strong> · opcional</legend>
+            <label htmlFor="angle" className="muted small">Sua opinião, sua história ou como você fala. A IA usa isso para dar personalidade às dicas.</label>
+            <textarea id="angle" className="field" rows={2} maxLength={300} value={angle} onChange={(e) => setAngle(e.target.value)}
+              placeholder="Ex.: prefiro algodão porque poliéster é plástico; sou pai de 2 e testo tudo em casa" />
+            {layout !== "lista" && ( // a Lista já explica cada item
+              <label className="check"><input type="checkbox" checked={why} onChange={(e) => setWhy(e.target.checked)} /> Explicar o porquê de cada dica (uma linha curta embaixo)</label>
+            )}
+          </fieldset>
 
           <button className="btn primary lg" onClick={generate} disabled={!!busy}>{busy === "writing" ? "Escrevendo…" : "Gerar carrossel"}</button>
           {busy === "writing" && <p className="muted small" role="status">A IA está escrevendo as dicas. Leva uns 30 segundos.</p>}

@@ -9,9 +9,11 @@ const COMMON = `## Regras de texto (PT-BR)
 - Escreva como uma lista de amigo, não como anúncio: nunca use "experimente", "use", "compre", "aproveite" nem imperativos de venda.
 - O produto entra só com o nome genérico do item (ex.: "fita bucal para dormir"), no mesmo tom das outras dicas, e deve parecer conselho, não anúncio.
 - Cada dica precisa ser útil por si só: nada de enchimento (ex.: "avental e música", "cabelo preso").
+- Se o criador mandar o jeito ou a opinião dele, escreva com essa personalidade e use os argumentos dele. Alegação de saúde, dano ou cura vira opinião ou experiência pessoal, sem afirmar efeito (ex.: "plástico faz mal" vira "poliéster é plástico, prefiro algodão na pele").
 
 ## Cada quadrante
 - "tip": o texto do quadrante (no fechamento, "").
+- "why": só se o pedido disser "explicar o porquê": o motivo da dica em 3 a 7 palavras, minúsculas, concreto e com opinião (ex.: "poliéster é plástico", "o cheiro não passa pra fruta"). Sem alegação de saúde. Caso contrário, "". No fechamento e no layout Lista, sempre "".
 - "kind": "person" se a foto mostra uma pessoa; "object" se mostra um objeto ou cenário sem pessoa; "product" só no quadrante do produto; "text" só quando o layout não tem foto.
 - "query": só para kind "object": busca no banco de imagens em INGLÊS, 2 a 4 substantivos concretos, minúsculos, no singular, SEM NENHUM adjetivo (ex.: "chamomile tea cup", "blackout curtain bedroom"). Para os outros kinds, "".
 - Prefira "object" a "person" sempre que a dica puder ser mostrada sem uma pessoa.
@@ -28,7 +30,7 @@ const COMMON = `## Regras de texto (PT-BR)
 
 ## Saída
 Responda SOMENTE com um JSON válido, sem markdown, neste formato:
-{"cover":{"hook":"...","ai_prompt":"..."},"slides":[{"title":"...","quads":[{"tip":"...","kind":"person|object|product|text","query":"...","stock":false,"ai_prompt":"..."}]}],"caption":"...","hashtags":["#..."]}`;
+{"cover":{"hook":"...","ai_prompt":"..."},"slides":[{"title":"...","quads":[{"tip":"...","why":"...","kind":"person|object|product|text","query":"...","stock":false,"ai_prompt":"..."}]}],"caption":"...","hashtags":["#..."]}`;
 
 export const systemPrompt = (layout: LayoutId) =>
   `Você escreve carrosséis de TikTok (modo foto) para afiliados do TikTok Shop Brasil, no layout "${LAYOUTS[layout].name}".\n\n## O layout\n${LAYOUTS[layout].rules}\n\n${COMMON}`;

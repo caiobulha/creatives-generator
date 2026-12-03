@@ -3,6 +3,7 @@ import { z } from "zod";
 // Formato que o Sonnet devolve (structured outputs garante o schema)
 export const Quad = z.object({
   tip: z.string(),
+  why: z.string().optional(), // o porquê da dica, curto (só quando o usuário pede); opcional para carrosséis antigos
   kind: z.enum(["person", "object", "product", "text"]), // text: layout Notas, sem foto
   query: z.string(),
   stock: z.boolean(),

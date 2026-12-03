@@ -39,12 +39,16 @@ export async function readProduct(link: string): Promise<Product> {
   throw new Error("Não consegui ler o produto desse link");
 }
 
-export async function writeCarousel(product: Product, layout: LayoutId): Promise<Spec> {
+export async function writeCarousel(product: Product, layout: LayoutId, opts: { angle?: string; why?: boolean } = {}): Promise<Spec> {
   const r = await claude.beta.messages.parse({
     model: "claude-sonnet-5-5",
     max_tokens: 16000,
     system: systemPrompt(layout),
-    messages: [{ role: "user", content: `Produto:\n${product.title}` }],
+    messages: [{ role: "user", content: [
+      `Produto:\n${product.title}`,
+      opts.angle && `Jeito e opinião do criador (use como personalidade, não copie literalmente):\n${opts.angle}`,
+      opts.why ? "Explicar o porquê: sim" : "Explicar o porquê: não",
+    ].filter(Boolean).join("\n\n") }],
     output_format: zodOutputFormat(Carousel),
     // se o Sonnet recusar, o servidor tenta outro modelo na mesma chamada
     betas: ["server-side-fallback-2026-07-01"],
