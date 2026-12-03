@@ -32,6 +32,7 @@ const COMMON = `## Regras de texto (PT-BR)
   • motivo real: "O motivo real de você acordar cansado"
   • confissão: "Eu acordava cansado até mudar isso"
   • desafio de identidade: "Seu sono está sabotando seu glow up"
+  Se o gancho tiver número ("4 sinais", "6 coisas"), ele tem que ser igual à quantidade de itens que o carrossel mostra (ex.: no Mosaico, o slide de sinais tem 4; na Lista, são 6 itens).
   Proibido: frase poética ou vaga que não diz nada (ex.: "Sua noite começa antes de deitar", "O segredo está nos detalhes", "Cuide de você"), número ou estatística inventada, promessa de resultado, citar o produto.
 - "alt_hooks": mais 2 ganchos com fórmulas DIFERENTES do "hook", seguindo as mesmas regras.
 - "ai_prompt": em INGLÊS, retrato de uma pessoa bonita, comum o bastante para ser crível, olhando para a câmera, do gênero e faixa etária do público. Nunca uma celebridade. (Se o layout disser que não há fotos, "".)
