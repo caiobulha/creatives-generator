@@ -1,6 +1,7 @@
 "use client";
 import { toJpeg } from "html-to-image";
 import Link from "next/link";
+import Loading from "@/components/Loading";
 import { use, useCallback, useEffect, useRef, useState } from "react";
 import { keys, promptFor, type Row, type Spec } from "@/lib/schema";
 import { STYLES, type StyleId } from "@/lib/styles";
@@ -219,6 +220,7 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
 
   return (
     <main>
+      {msg === "Preparando as imagens…" && <Loading messages={["Montando os slides…", "Preparando as imagens…", "Quase lá…"]} />}
       <Link href="/app" className="small">← Meus carrosséis</Link>
       <h1>{product.title}</h1>
       <p className="muted">Toque num texto para editar. Toque numa foto para trocar.</p>

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { LAYOUTS, type LayoutId } from "@/lib/layouts";
 import { PLANS } from "@/lib/plans";
 import { STYLES, STYLE_PREVIEW, type StyleId } from "@/lib/styles";
+import Loading from "./Loading";
 
 const cheapest = Math.min(...Object.values(PLANS).filter((p) => p.price).map((p) => p.price / p.quota));
 
@@ -60,6 +61,8 @@ export default function NewCarousel({ left }: { left: number }) {
 
   return (
     <div className="card new">
+      {busy === "reading" && <Loading messages={["Lendo o produto…", "Escolhendo o melhor formato…"]} />}
+      {busy === "writing" && <Loading messages={["Lendo o produto…", "Escrevendo o gancho da capa…", "Montando as dicas…", "Pensando nas fotos…", "Escrevendo a legenda…", "Quase lá…"]} />}
       <form onSubmit={read} className="stack">
         <label htmlFor="link"><strong>Cole o link do produto do TikTok Shop</strong></label>
         <p className="muted small">No app: abra o produto → Compartilhar → Copiar link.</p>

@@ -329,3 +329,25 @@ select { font: inherit; border: 1px solid var(--line); border-radius: 8px; paddi
   .menu { display: block; }
   .logo { font-size: 16px !important; }
 }
+
+/* tela de espera */
+.loading-overlay { position: fixed; inset: 0; z-index: 1000; background: rgba(26, 29, 36, .55); backdrop-filter: blur(3px); display: grid; place-items: center; padding: 16px; animation: fadein .2s ease-out; }
+.loading-card { background: #fff; border-radius: 22px; padding: 26px 24px 22px; width: min(340px, 100%); text-align: center; box-shadow: 0 24px 60px rgba(0, 0, 0, .3); }
+.runner { width: 180px; height: auto; display: block; margin: 0 auto 6px; overflow: visible; }
+.runner .cart { animation: bounce .36s ease-in-out infinite alternate; transform-origin: 80px 90px; }
+.runner .leg path { fill: none; stroke: #1a1d24; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.runner .leg { transform-box: fill-box; transform-origin: 50% 0; animation: run .36s ease-in-out infinite alternate; }
+.runner .leg.b { animation-delay: -.36s; }
+.runner .speed path { stroke: #ff5a1f; stroke-width: 5; stroke-linecap: round; fill: none; opacity: .7; }
+.runner .speed { animation: speed .5s linear infinite; }
+.runner .ground { stroke: #e5e7eb; stroke-width: 4; stroke-dasharray: 14 12; animation: ground .4s linear infinite; }
+.loading-msg { font-weight: 700; margin: 6px 0 14px; min-height: 1.4em; animation: fadein .3s ease-out; }
+.loading-bar { height: 6px; border-radius: 99px; background: var(--soft); overflow: hidden; }
+.loading-bar span { display: block; width: 40%; height: 100%; border-radius: 99px; background: var(--orange); animation: bar 1.3s ease-in-out infinite; }
+@keyframes bounce { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(-6px) rotate(2deg); } }
+@keyframes run { from { transform: rotate(-28deg); } to { transform: rotate(28deg); } }
+@keyframes speed { from { transform: translateX(6px); opacity: .9; } to { transform: translateX(-10px); opacity: .2; } }
+@keyframes ground { to { stroke-dashoffset: 26; } }
+@keyframes bar { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+@keyframes fadein { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .runner *, .loading-bar span { animation: none !important; } }
