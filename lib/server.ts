@@ -7,7 +7,7 @@ import { z } from "zod";
 import { Carousel, type Product, type Spec } from "./schema";
 import { STYLES, type StyleId } from "./styles";
 import { LAYOUTS, type LayoutId } from "./layouts";
-import { systemPrompt } from "./prompt";
+import { HOOK_RULES, systemPrompt } from "./prompt";
 
 export const sql = neon(process.env.DATABASE_URL!);
 
@@ -70,6 +70,23 @@ export async function writeCarousel(
   const spec = r.parsed_output;
   spec.hashtags = spec.hashtags.slice(0, 5); // o prompt pede 3 a 5, mas o Instagram recusa mais de 5
   return spec;
+}
+
+/** Só os ganchos da capa, para o botão "Gerar outros ganchos" (sem refazer o carrossel). */
+export async function newHooks(product: Product, spec: Spec, layout: LayoutId): Promise<string[]> {
+  const r = await claude.messages.parse({
+    model: "claude-sonnet-5-5",
+    max_tokens: 8000,
+    system: `Você escreve o gancho da capa de carrosséis de TikTok para afiliados do TikTok Shop Brasil (layout "${LAYOUTS[layout].name}").\n\n${HOOK_RULES}\n\nResponda com "hook" e "alt_hooks" (3 ganchos no total), todos diferentes dos que o criador já tem.`,
+    messages: [{ role: "user", content: [
+      `Produto: ${product.title}`,
+      `Slides do carrossel: ${spec.slides.map((s) => `${s.title} (${s.quads.map((q) => q.tip).filter(Boolean).join(", ")})`).join(" | ")}`,
+      `Ganchos que ele já tem (não repita): ${[spec.cover.hook, ...(spec.cover.alt_hooks ?? [])].join(" | ")}`,
+    ].join("\n\n") }],
+    output_config: { format: zodOutputFormat(z.object({ hook: z.string(), alt_hooks: z.array(z.string()) })), effort: "medium" },
+  });
+  if (r.stop_reason === "refusal" || !r.parsed_output) throw new Error("A IA não conseguiu escrever ganchos agora");
+  return [r.parsed_output.hook, ...r.parsed_output.alt_hooks].slice(0, 3);
 }
 
 const Recommendation = z.object({

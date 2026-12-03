@@ -1,5 +1,24 @@
 import { LAYOUTS, type LayoutId } from "./layouts";
 
+// Regras do gancho da capa: usadas na escrita do carrossel e no botão "Gerar outros ganchos"
+export const HOOK_RULES = `- "hook": 4 a 10 palavras, PT-BR, falando com "você". O único trabalho do gancho é fazer a pessoa PRECISAR passar o slide: ela tem que pensar "qual?", "por quê?" ou "eu faço isso?", e a resposta só está nos próximos slides.
+- Todo gancho tem pelo menos 2 destes: (1) uma DOR ou consequência específica que o público sente na pele (acordar cansado, boca seca, olheira, cozinha bagunçada); (2) uma SURPRESA ou contradição ("não é o colchão", "mesmo dormindo 8h"); (3) uma INFORMAÇÃO ESCONDIDA que o carrossel entrega ("o erro", "o motivo", "o hábito").
+- Fórmulas (varie entre elas):
+  • erro escondido: "O erro que você comete antes de dormir"
+  • contradição: "Não é o colchão que está estragando seu sono"
+  • mesmo assim: "Por que você acorda cansado mesmo dormindo 8h"
+  • chamado direto: "Se você acorda de boca seca, leia isso"
+  • vilão escondido: "Tem algo no seu quarto roubando seu sono"
+  • segredo: "Ninguém te conta isso sobre dormir mal"
+  • pare de: "Pare de tomar café depois das 18h"
+  • você está fazendo errado: "Você está limpando a pele do jeito errado"
+  • confissão: "Eu acordava cansado até descobrir isso"
+  • desafio de identidade: "Seu sono está sabotando seu glow up"
+  • lista com vilão (layout Lista): "6 coisas no seu quarto que roubam seu sono"
+- Se tiver número ("4 sinais", "6 coisas"), ele tem que ser igual à quantidade de itens que o carrossel mostra (no Mosaico, o slide de sinais tem 4; na Lista, são 6 itens).
+- Proibido: lista genérica sem dor nem surpresa (ex.: "6 coisas que mudaram meu jeito de dormir", "Dicas para dormir melhor"), frase poética ou vaga (ex.: "Sua noite começa antes de deitar", "Cuide de você"), estatística inventada, promessa de resultado, citar o produto.
+- Antes de decidir, pense em pelo menos 8 ganchos de fórmulas diferentes e fique com os 3 mais instigantes: o melhor em "hook" e os outros 2 em "alt_hooks".`;
+
 // Regras comuns a todos os layouts (validadas no protótipo); a parte do layout vem de lib/layouts.ts
 const COMMON = `## Regras de texto (PT-BR)
 - Título: até 5 palavras.
@@ -23,18 +42,7 @@ const COMMON = `## Regras de texto (PT-BR)
 - "ai_prompt": para "person" e "object": descrição em INGLÊS de uma foto realista, sem texto na imagem. Para "product" e "text", "".
 
 ## Capa
-- "hook": 4 a 9 palavras, PT-BR, falando com "você". Tem que criar CURIOSIDADE ou tocar numa DOR específica do público, para a pessoa precisar passar o slide. Use uma destas fórmulas:
-  • erro escondido: "O erro que você comete antes de dormir"
-  • segredo: "Ninguém te conta isso sobre dormir mal"
-  • pare de: "Pare de tomar café depois das 18h"
-  • sinais: "4 sinais de que seu sono está ruim"
-  • você está fazendo errado: "Você está limpando a pele do jeito errado"
-  • motivo real: "O motivo real de você acordar cansado"
-  • confissão: "Eu acordava cansado até mudar isso"
-  • desafio de identidade: "Seu sono está sabotando seu glow up"
-  Se o gancho tiver número ("4 sinais", "6 coisas"), ele tem que ser igual à quantidade de itens que o carrossel mostra (ex.: no Mosaico, o slide de sinais tem 4; na Lista, são 6 itens).
-  Proibido: frase poética ou vaga que não diz nada (ex.: "Sua noite começa antes de deitar", "O segredo está nos detalhes", "Cuide de você"), número ou estatística inventada, promessa de resultado, citar o produto.
-- "alt_hooks": mais 2 ganchos com fórmulas DIFERENTES do "hook", seguindo as mesmas regras.
+${HOOK_RULES}
 - "ai_prompt": em INGLÊS, retrato de uma pessoa bonita, comum o bastante para ser crível, olhando para a câmera, do gênero e faixa etária do público. Nunca uma celebridade. (Se o layout disser que não há fotos, "".)
 
 ## Legenda

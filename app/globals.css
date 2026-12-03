@@ -352,3 +352,4 @@ select { font: inherit; border: 1px solid var(--line); border-radius: 8px; paddi
 @media (prefers-reduced-motion: reduce) { .runner *, .loading-bar span { animation: none !important; } }
 .hooks { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; } .hooks .chip { text-align: left; }
 .l-lista.t-revista .txt.tip::before { content: none; } /* a Lista já tem o número grande */
+.chip.gen { border-color: var(--orange); color: var(--orange); }
