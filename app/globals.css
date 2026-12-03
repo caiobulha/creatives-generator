@@ -122,9 +122,6 @@ h1 { font-size: 28px; line-height: 1.2; margin: 0 0 8px; }
 .chip.on { border-color: var(--orange); background: #fff6f2; color: var(--orange); }
 
 /* layout */
-.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
-.top nav { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
-.top a { color: var(--ink); text-decoration: none; font-weight: 600; font-size: 15px; }
 .logo { display: inline-flex; align-items: center; gap: 8px; font-weight: 800 !important; font-size: 17px !important; }
 .logo .dot { width: 14px; height: 14px; border-radius: 4px; background: var(--orange); }
 a { color: var(--orange); }
@@ -312,3 +309,23 @@ select { font: inherit; border: 1px solid var(--line); border-radius: 8px; paddi
 .check { display: flex; gap: 8px; align-items: center; font-size: 14px; }
 .check input { accent-color: var(--orange); width: 18px; height: 18px; }
 .hl { color: var(--orange); }
+
+/* header */
+.top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; background: rgba(255, 255, 255, .94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.top a { color: var(--ink); text-decoration: none; font-weight: 600; font-size: 15px; }
+.nav { display: flex; gap: 4px; align-items: center; }
+.navlink { padding: 8px 12px; border-radius: 10px; }
+.navlink:hover, .navlink:focus-visible { background: var(--soft); }
+.nav .btn.primary { margin-left: 6px; }
+.menu { display: none; position: relative; }
+.menu summary { list-style: none; width: 42px; height: 42px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; font-size: 20px; }
+.menu summary::-webkit-details-marker { display: none; }
+.menu[open] summary { background: var(--soft); }
+.menu-panel { position: absolute; right: 0; top: 50px; min-width: 200px; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 12px 30px rgba(26, 29, 36, .14); padding: 6px; display: grid; }
+.menu-panel a { padding: 14px 14px; border-radius: 10px; font-size: 16px; }
+.menu-panel a:hover, .menu-panel a:focus-visible { background: var(--soft); }
+@media (max-width: 760px) {
+  .navlink { display: none; }
+  .menu { display: block; }
+  .logo { font-size: 16px !important; }
+}
