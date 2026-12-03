@@ -112,10 +112,15 @@ export async function generate(prompt: string, kind: keyof typeof STYLE): Promis
 
 /** Guarda a imagem e devolve uma URL pública. */
 export async function store(name: string, body: Buffer | Blob, type = "image/jpeg"): Promise<string> {
-  if (process.env.BLOB_READ_WRITE_TOKEN) {
-    return (await put(name, body, { access: "public", contentType: type, addRandomSuffix: true })).url;
+  // Vercel Blob: token antigo (BLOB_READ_WRITE_TOKEN) ou o modo novo da Vercel (BLOB_STORE_ID + credencial OIDC automática)
+  if (process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID) {
+    try {
+      return (await put(name, body, { access: "public", contentType: type, addRandomSuffix: true })).url;
+    } catch (e) {
+      console.error("[blob] falhou, salvando no banco:", (e as Error).message); // não perde a imagem por causa do Blob
+    }
   }
-  // shortcut: sem Vercel Blob (dev local) a imagem vai como data URI no próprio banco; ok para testar, não para produção
+  // shortcut: sem Blob a imagem vai como data URI no próprio banco; pesa e lota o Neon, só serve para dev
   const buf = body instanceof Blob ? Buffer.from(await body.arrayBuffer()) : body;
   return `data:${type};base64,${buf.toString("base64")}`;
 }
