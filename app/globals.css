@@ -51,10 +51,7 @@ h1 { font-size: 28px; line-height: 1.2; margin: 0 0 8px; }
 
 .t-minimal { background: #000; }
 .t-minimal .tile img, .t-minimal .tile.bw img { filter: grayscale(1) contrast(1.08); }
-.t-minimal .txt { -webkit-text-stroke: 0; text-transform: uppercase; letter-spacing: .06em; }
-.t-minimal .txt.tip { background: #000; color: #fff; padding: 10px 18px; font-size: calc(var(--fs) * .7); }
-.t-minimal .txt.title { background: #fff; color: #000; padding: 16px 30px; font-size: calc(var(--fs) * .78); }
-.t-minimal .txt.hook { text-transform: none; letter-spacing: -.01em; font-size: calc(var(--fs) * 1.08); text-shadow: 0 2px 30px rgba(0, 0, 0, .7); }
+/* Minimalista: fotos P&B com o mesmo texto contornado do Nativo TikTok (regras .t-tiktok abaixo) */
 
 .t-light { background: #f7f5f2; }
 .t-light .tile { clip-path: inset(10px round 28px); }
@@ -79,11 +76,12 @@ h1 { font-size: 28px; line-height: 1.2; margin: 0 0 8px; }
 .t-feminino .txt.hook { border-radius: 40px; }
 
 /* Nativo TikTok: igual aos prints do usuário. Texto do app: TikTok Sans semibold, branco com contorno preto fino, fotos de ponta a ponta, capa P&B */
-.t-tiktok .txt { font-family: var(--font-tiktok), sans-serif; font-weight: 600; letter-spacing: -.005em; line-height: 1.12; -webkit-text-stroke: 15px #000; }
-.t-tiktok .txt.tip { font-size: calc(var(--fs) * 1.36); } /* ~63px, medido nos prints */
-.t-tiktok .txt.title { font-size: calc(var(--fs) * 1.45); -webkit-text-stroke: 19px #000; } /* ~98px */
-.t-tiktok .txt.hook { font-size: calc(var(--fs) * 1.18); -webkit-text-stroke: 17px #000; max-width: 880px !important; top: 72% !important; } /* ~90px, 2 linhas e mais abaixo, como nos prints */
-.t-tiktok .bignum { font-family: var(--font-tiktok), sans-serif; }
+.t-tiktok .txt, .t-minimal .txt { font-family: var(--font-tiktok), sans-serif; font-weight: 600; letter-spacing: -.005em; line-height: 1.12; -webkit-text-stroke: 15px #000; }
+.t-tiktok .txt.tip, .t-minimal .txt.tip { font-size: calc(var(--fs) * 1.36); } /* ~63px, medido nos prints */
+.t-tiktok .txt.title, .t-minimal .txt.title { font-size: calc(var(--fs) * 1.45); -webkit-text-stroke: 19px #000; } /* ~98px */
+.t-tiktok .txt.hook, .t-minimal .txt.hook { font-size: calc(var(--fs) * 1.18); -webkit-text-stroke: 17px #000; max-width: 880px !important; } /* ~90px, 2 linhas como nos prints */
+.t-tiktok .txt.hook:not(.item), .t-minimal .txt.hook:not(.item) { top: 72% !important; } /* capa e fechamento mais abaixo; o título do item da Lista fica onde está */
+.t-tiktok .bignum, .t-minimal .bignum { font-family: var(--font-tiktok), sans-serif; }
 
 /* Caderno: papel pautado, fotos tipo polaroid inclinadas, letra de mão com marca-texto */
 .t-caderno { background: repeating-linear-gradient(#fdfaf3 0 46px, #e3d9c6 46px 48px); }
@@ -202,18 +200,14 @@ select { font: inherit; border: 1px solid var(--line); border-radius: 8px; paddi
 
 /* layout Lista: número grande no canto */
 .bignum { position: absolute; top: 60px; left: 70px; z-index: 1; font-family: var(--font-slide), sans-serif; font-size: 190px; line-height: 1; color: #fff; -webkit-text-stroke: 14px #000; paint-order: stroke fill; }
-.t-minimal .bignum, .t-bold .bignum { -webkit-text-stroke: 0; text-shadow: 0 4px 40px rgba(0, 0, 0, .6); }
 .t-bold .bignum { font-family: var(--font-condensed), sans-serif; color: #d7ff3a; }
-.t-light .bignum, .t-revista .bignum { -webkit-text-stroke: 0; color: #fff; text-shadow: 0 4px 30px rgba(0, 0, 0, .35); }
 .t-feminino .bignum, .t-revista .bignum { font-family: var(--font-serif), serif; font-style: italic; }
 .t-caderno .bignum { -webkit-text-stroke: 0; font-family: var(--font-hand), cursive; color: #1f2a4d; background: #ffe372; border-radius: 50%; width: 170px; height: 170px; display: grid; place-items: center; font-size: 130px; transform: rotate(-6deg); }
 .slide.l-lista .txt.tip { line-height: 1.2; font-size: var(--fs); } /* a explicação da Lista é frase inteira: não encolhe com o estilo */
-.slide:is(.t-classico, .t-tiktok, .t-feminino) .bignum.dark { color: #1a1d24; -webkit-text-stroke: 0; text-shadow: none; }
+.slide:is(.t-classico, .t-tiktok, .t-minimal, .t-feminino, .t-light, .t-revista) .bignum.dark { color: #1a1d24; -webkit-text-stroke: 0; text-shadow: none; }
 /* estilos sem contorno: texto branco ganha fundo escuro para não sumir em foto clara */
-.t-minimal .bignum, .t-light .bignum, .t-revista .bignum { background: rgba(0, 0, 0, .78); padding: 8px 34px 14px; border-radius: 22px; font-size: 150px; text-shadow: none; }
-.t-bold .bignum { background: #0b0b0b; padding: 8px 30px 4px; font-size: 160px; text-shadow: none; }
-.t-minimal .txt.hook { background: #000; padding: 14px 30px; text-shadow: none; }
-.t-bold .txt.hook { background: rgba(11, 11, 11, .92); padding: 14px 30px 8px; text-shadow: none; }
+/* texto branco sem fundo sempre com contorno preto, para não sumir em foto clara */
+.t-bold .txt.hook { -webkit-text-stroke: 16px #000; text-shadow: none; }
 
 /* layout Evite x Prefira: selos */
 .vs { position: absolute; left: 40px; z-index: 1; font-family: var(--font-slide), sans-serif; font-size: 38px; letter-spacing: .04em; color: #fff; padding: 10px 22px; border-radius: 999px; }
@@ -303,9 +297,9 @@ select { font: inherit; border: 1px solid var(--line); border-radius: 8px; paddi
 .slide.t-feminino .tipbox .txt.tip, .slide.t-caderno .tipbox .txt.tip { transform: rotate(var(--rot)); }
 .slide.t-bold .tipbox .txt.tip { transform: skew(-6deg); }
 .txt.why { line-height: 1.1; }
-.t-minimal .txt.why, .t-bold .txt.why { text-transform: none; }
-.t-light .txt.why, .t-feminino .txt.why, .t-caderno .txt.why, .t-revista .txt.why, .t-bold .txt.why, .t-minimal .txt.why { background: rgba(255, 255, 255, .88); color: #1a1d24; padding: 4px 14px; border-radius: 8px; box-shadow: none; font-family: var(--font-ui), sans-serif; font-weight: 600; font-size: calc(var(--fs) * .85); }
-.t-tiktok .txt.why { -webkit-text-stroke: 11px #000; font-size: calc(var(--fs) * 1.25); }
+.t-bold .txt.why { text-transform: none; }
+.t-light .txt.why, .t-feminino .txt.why, .t-caderno .txt.why, .t-revista .txt.why, .t-bold .txt.why { background: rgba(255, 255, 255, .88); color: #1a1d24; padding: 4px 14px; border-radius: 8px; box-shadow: none; font-family: var(--font-ui), sans-serif; font-weight: 600; font-size: calc(var(--fs) * .85); }
+.t-tiktok .txt.why, .t-minimal .txt.why { -webkit-text-stroke: 11px #000; font-size: calc(var(--fs) * 1.25); }
 .nwhy { color: #8e8e93; font-size: 40px; margin-top: 6px; }
 
 /* seu jeito */

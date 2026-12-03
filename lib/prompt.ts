@@ -3,18 +3,19 @@ import { LAYOUTS, type LayoutId } from "./layouts";
 // Regras comuns a todos os layouts (validadas no protótipo); a parte do layout vem de lib/layouts.ts
 const COMMON = `## Regras de texto (PT-BR)
 - Título: até 5 palavras.
-- Nada de promessa de resultado, cura, "antes e depois", alegação médica ou de saúde, nem nomes de marca.
+- Nada de nomes de marca.
 - Nenhuma dica se repete no carrossel.
 - Toda dica é uma coisa concreta, que dá para VER ou fazer (um objeto, um lugar, uma ação). Ex.: "quarto bem escuro", "chá de camomila". Nada abstrato como "cuide do seu descanso".
-- Nunca afirme resultado ou melhora (ex.: "meu sono ficou bem melhor", "minha pele mudou", "resolveu"); fale do hábito e do porquê, não do efeito.
+- Benefício PODE e deve aparecer, de forma leve e como experiência ou objetivo: "durmo melhor desde que comecei", "acordo mais disposto", "pra quem quer dormir melhor", "pele com cara de descansada".
+- Benefício NÃO pode ser promessa, garantia ou tratamento: nada de "garantido", "vai acabar com", "resolve", "cura", "trata", prazos ("em 7 dias"), números ou porcentagens, "antes e depois", nome de doença ou condição médica (apneia, insônia, acne, dermatite…) nem comparação com remédio.
 - Escreva como uma lista de amigo, não como anúncio: nunca use "experimente", "use", "compre", "aproveite" nem imperativos de venda.
 - O produto entra só com o nome genérico do item (ex.: "fita bucal para dormir"), no mesmo tom das outras dicas, e deve parecer conselho, não anúncio.
 - Cada dica precisa ser útil por si só: nada de enchimento (ex.: "avental e música", "cabelo preso").
-- Se o criador mandar o jeito ou a opinião dele, escreva com essa personalidade e use os argumentos dele. Alegação de saúde, dano ou cura vira opinião ou experiência pessoal, sem afirmar efeito (ex.: "plástico faz mal" vira "poliéster é plástico, prefiro algodão na pele").
+- Se o criador mandar o jeito ou a opinião dele, escreva com essa personalidade e use os argumentos dele. Afirmação forte de saúde vira opinião ou experiência pessoal (ex.: "plástico faz mal" vira "poliéster é plástico, prefiro algodão na pele").
 
 ## Cada quadrante
 - "tip": o texto do quadrante (no fechamento, "").
-- "why": só se o pedido disser "explicar o porquê": o motivo da dica em 3 a 7 palavras, minúsculas, concreto e com opinião (ex.: "poliéster é plástico", "o cheiro não passa pra fruta"). Sem alegação de saúde. Caso contrário, "". No fechamento e no layout Lista, sempre "".
+- "why": só se o pedido disser "explicar o porquê": o motivo da dica em 3 a 7 palavras, minúsculas, concreto e com opinião (ex.: "poliéster é plástico", "o cheiro não passa pra fruta"). Benefício leve pode; promessa ou tratamento não. Caso contrário, "". No fechamento e no layout Lista, sempre "".
 - "kind": "person" se a foto mostra uma pessoa; "object" se mostra um objeto ou cenário sem pessoa; "product" só no quadrante do produto; "text" só quando o layout não tem foto.
 - "query": só para kind "object": busca no banco de imagens em INGLÊS, 2 a 4 substantivos concretos, minúsculos, no singular, SEM NENHUM adjetivo (ex.: "chamomile tea cup", "blackout curtain bedroom"). Para os outros kinds, "".
 - Prefira "object" a "person" sempre que a dica puder ser mostrada sem uma pessoa.

@@ -129,9 +129,8 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
   const setTitle = (si: number) => (v: string) => edit((x) => { x.slides[si].title = v; });
   const setTip = (si: number, qi: number) => (v: string) => edit((x) => { x.slides[si].quads[qi].tip = v; });
   const setWhy = (si: number, qi: number) => (v: string) => edit((x) => { x.slides[si].quads[qi].why = v; });
-  // dica + o porquê embaixo, empilhados num bloco que cresce para cima a partir de `bottom` (não invade o título)
+  // dica (+ o porquê, se houver) num bloco que cresce para cima a partir de `bottom`: dica longa nunca invade o título
   const tipWhy = (q: Spec["slides"][number]["quads"][number], si: number, qi: number, y: number, x: number, size: number, width: number, bottom: number) => {
-    if (!q.why) return text(q.tip, setTip(si, qi), y, x, size, width, "tip", ROT[qi]);
     const part = (value: string, onSave: (v: string) => void, cls: string, fs: number) => (
       <div className={`txt ${cls}`} contentEditable suppressContentEditableWarning spellCheck={false}
         style={{ maxWidth: width, ["--fs" as string]: `${fs}px`, ["--rot" as string]: ROT[qi], ["--stroke" as string]: `${2 * Math.max(3, Math.floor(fs / 12))}px` }}
@@ -140,7 +139,7 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
     return (
       <div className="tipbox" style={{ top: bottom, left: x }}>
         {part(q.tip, setTip(si, qi), "tip", size)}
-        {part(q.why, setWhy(si, qi), "why", Math.round(size * 0.7))}
+        {q.why && part(q.why, setWhy(si, qi), "why", Math.round(size * 0.7))}
       </div>
     );
   };
@@ -185,7 +184,7 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
         {tile(`s${si}q0`, 0, 0, W, H)}
         {/* número escuro sobre a foto do produto, que tem fundo branco */}
         <div className={`bignum${s.quads[0]?.kind === "product" ? " dark" : ""}`} aria-hidden="true">{i}</div>
-        {text(s.title, setTitle(si), H * 0.68, W / 2, 72, W - 140, "hook")}
+        {text(s.title, setTitle(si), H * 0.68, W / 2, 72, W - 140, "hook item")}
         {s.quads[0] && text(s.quads[0].tip, setTip(si, 0), H * 0.82, W / 2, 46, W - 160, "tip")}
       </>
     );
