@@ -6,6 +6,7 @@ const COMMON = `## Regras de texto (PT-BR)
 - Nada de promessa de resultado, cura, "antes e depois", alegação médica ou de saúde, nem nomes de marca.
 - Nenhuma dica se repete no carrossel.
 - Toda dica é uma coisa concreta, que dá para VER ou fazer (um objeto, um lugar, uma ação). Ex.: "quarto bem escuro", "chá de camomila". Nada abstrato como "cuide do seu descanso".
+- Nunca afirme resultado ou melhora (ex.: "meu sono ficou bem melhor", "minha pele mudou", "resolveu"); fale do hábito e do porquê, não do efeito.
 - Escreva como uma lista de amigo, não como anúncio: nunca use "experimente", "use", "compre", "aproveite" nem imperativos de venda.
 - O produto entra só com o nome genérico do item (ex.: "fita bucal para dormir"), no mesmo tom das outras dicas, e deve parecer conselho, não anúncio.
 - Cada dica precisa ser útil por si só: nada de enchimento (ex.: "avental e música", "cabelo preso").
@@ -21,7 +22,17 @@ const COMMON = `## Regras de texto (PT-BR)
 - "ai_prompt": para "person" e "object": descrição em INGLÊS de uma foto realista, sem texto na imagem. Para "product" e "text", "".
 
 ## Capa
-- "hook": 3 a 8 palavras, PT-BR, frase provocativa que faz a pessoa se reconhecer e querer passar o slide (ex.: "Seu sono está sabotando seu glow up", "Sua pele entrega sua rotina"). Sem promessa de resultado e sem citar o produto.
+- "hook": 4 a 9 palavras, PT-BR, falando com "você". Tem que criar CURIOSIDADE ou tocar numa DOR específica do público, para a pessoa precisar passar o slide. Use uma destas fórmulas:
+  • erro escondido: "O erro que você comete antes de dormir"
+  • segredo: "Ninguém te conta isso sobre dormir mal"
+  • pare de: "Pare de tomar café depois das 18h"
+  • sinais: "4 sinais de que seu sono está ruim"
+  • você está fazendo errado: "Você está limpando a pele do jeito errado"
+  • motivo real: "O motivo real de você acordar cansado"
+  • confissão: "Eu acordava cansado até mudar isso"
+  • desafio de identidade: "Seu sono está sabotando seu glow up"
+  Proibido: frase poética ou vaga que não diz nada (ex.: "Sua noite começa antes de deitar", "O segredo está nos detalhes", "Cuide de você"), número ou estatística inventada, promessa de resultado, citar o produto.
+- "alt_hooks": mais 2 ganchos com fórmulas DIFERENTES do "hook", seguindo as mesmas regras.
 - "ai_prompt": em INGLÊS, retrato de uma pessoa bonita, comum o bastante para ser crível, olhando para a câmera, do gênero e faixa etária do público. Nunca uma celebridade. (Se o layout disser que não há fotos, "".)
 
 ## Legenda
@@ -30,7 +41,7 @@ const COMMON = `## Regras de texto (PT-BR)
 
 ## Saída
 Responda SOMENTE com um JSON válido, sem markdown, neste formato:
-{"cover":{"hook":"...","ai_prompt":"..."},"slides":[{"title":"...","quads":[{"tip":"...","why":"...","kind":"person|object|product|text","query":"...","stock":false,"ai_prompt":"..."}]}],"caption":"...","hashtags":["#..."]}`;
+{"cover":{"hook":"...","alt_hooks":["...","..."],"ai_prompt":"..."},"slides":[{"title":"...","quads":[{"tip":"...","why":"...","kind":"person|object|product|text","query":"...","stock":false,"ai_prompt":"..."}]}],"caption":"...","hashtags":["#..."]}`;
 
 export const systemPrompt = (layout: LayoutId) =>
   `Você escreve carrosséis de TikTok (modo foto) para afiliados do TikTok Shop Brasil, no layout "${LAYOUTS[layout].name}".\n\n## O layout\n${LAYOUTS[layout].rules}\n\n${COMMON}`;

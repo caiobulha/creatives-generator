@@ -10,7 +10,7 @@ export const Quad = z.object({
   ai_prompt: z.string(),
 });
 export const Carousel = z.object({
-  cover: z.object({ hook: z.string(), ai_prompt: z.string() }),
+  cover: z.object({ hook: z.string(), alt_hooks: z.array(z.string()).optional(), ai_prompt: z.string() }), // alt_hooks: opções para trocar no editor
   slides: z.array(z.object({ title: z.string(), quads: z.array(Quad) })),
   caption: z.string(),
   hashtags: z.array(z.string()),

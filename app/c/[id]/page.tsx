@@ -235,6 +235,19 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
         ))}
       </div>}
 
+      {!!spec.cover.alt_hooks?.length && (
+        <div className="hooks">
+          <span className="small muted">Outros ganchos para a capa:</span>
+          {spec.cover.alt_hooks.map((h, i) => (
+            <button key={h} className="chip" onClick={() => edit((x) => {
+              // troca: o gancho atual entra na lista no lugar do escolhido
+              x.cover.alt_hooks![i] = x.cover.hook;
+              x.cover.hook = h;
+            })}>{h}</button>
+          ))}
+        </div>
+      )}
+
       <div className="strip">
         {/* capa + slides do Sonnet; o último é sempre o fechamento */}
         {[null, ...spec.slides].map((s, i) => (
