@@ -26,7 +26,10 @@ function Login() {
     <main className="narrow">
       <h1>{step === "email" ? "Entre ou crie sua conta" : "Confira seu e-mail"}</h1>
       <p className="muted">
-        {step === "email" ? "Sem senha: mandamos um código para o seu e-mail. Conta nova ganha 3 carrosséis grátis." : `Digite o código de 6 dígitos que enviamos para ${email}.`}
+        {step === "email" ? "Sem senha: mandamos um código para o seu e-mail. Conta nova ganha 3 carrosséis grátis." : (
+          <>Digite o código de 6 dígitos que enviamos para <strong>{email}</strong> ·{" "}
+            <button type="button" className="link quiet" onClick={() => { setStep("email"); setCode(""); setError(""); }}>trocar e-mail</button></>
+        )}
       </p>
       {step === "email" ? (
         <form className="stack" onSubmit={async (e) => { e.preventDefault(); if (await post("/api/auth/code", { email })) setStep("code"); }}>
@@ -40,7 +43,6 @@ function Login() {
           <input id="code" className="field code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} pattern="\d{6}"
             value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} required autoFocus />
           <button className="btn primary" disabled={busy || code.length !== 6}>{busy ? "Entrando…" : "Entrar"}</button>
-          <button type="button" className="link" onClick={() => { setStep("email"); setCode(""); }}>Usar outro e-mail</button>
         </form>
       )}
       {error && <p className="error" role="alert">{error}</p>}
