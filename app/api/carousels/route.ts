@@ -21,8 +21,11 @@ export async function POST(req: Request) {
     const photo = await fetch(product.image).catch(() => null);
     if (!photo?.ok) throw new Error("Não consegui baixar a foto do produto. Tente de novo");
     // copia a foto: o link do TikTok expira e não libera CORS para exportar o slide
-    product.image = await store("produto.jpg", await photo.blob(), photo.headers.get("content-type") ?? "image/png");
-    const spec = await writeCarousel(product, layout, { angle, why: why === true });
+    const bytes = Buffer.from(await photo.arrayBuffer());
+    const type = photo.headers.get("content-type")?.split(";")[0] ?? "image/png";
+    product.image = await store("produto.jpg", bytes, type);
+    // a mesma foto vai para o Sonnet "ver" o produto (~R$ 0,01 a mais por carrossel)
+    const spec = await writeCarousel(product, layout, { angle, why: why === true, photo: { data: bytes.toString("base64"), type } });
     const [row] = await sql`insert into carousels (user_id, product, spec, style, layout) values (${user.id}, ${product}, ${spec}, ${style}, ${layout}) returning id`;
     return Response.json({ id: row.id });
   } catch (e) {

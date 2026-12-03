@@ -39,16 +39,28 @@ export async function readProduct(link: string): Promise<Product> {
   throw new Error("Não consegui ler o produto desse link");
 }
 
-export async function writeCarousel(product: Product, layout: LayoutId, opts: { angle?: string; why?: boolean } = {}): Promise<Spec> {
+const VISION_TYPES = ["image/jpeg", "image/png", "image/gif", "image/webp"] as const;
+
+export async function writeCarousel(
+  product: Product, layout: LayoutId,
+  opts: { angle?: string; why?: boolean; photo?: { data: string; type: string } } = {},
+): Promise<Spec> {
+  const text = [
+    `Produto:\n${product.title}`,
+    opts.photo && "A imagem acima é a foto oficial do produto: use para entender o que ele é (formato, embalagem, quantidade), sem descrever a foto nas dicas.",
+    opts.angle && `Jeito e opinião do criador (use como personalidade, não copie literalmente):\n${opts.angle}`,
+    opts.why ? "Explicar o porquê: sim" : "Explicar o porquê: não",
+  ].filter(Boolean).join("\n\n");
+  // foto só se for um formato que a API aceita; senão segue só com o texto
+  const photo = opts.photo && (VISION_TYPES as readonly string[]).includes(opts.photo.type) ? opts.photo : null;
   const r = await claude.beta.messages.parse({
     model: "claude-sonnet-5-5",
     max_tokens: 16000,
     system: systemPrompt(layout),
     messages: [{ role: "user", content: [
-      `Produto:\n${product.title}`,
-      opts.angle && `Jeito e opinião do criador (use como personalidade, não copie literalmente):\n${opts.angle}`,
-      opts.why ? "Explicar o porquê: sim" : "Explicar o porquê: não",
-    ].filter(Boolean).join("\n\n") }],
+      ...(photo ? [{ type: "image" as const, source: { type: "base64" as const, media_type: photo.type as (typeof VISION_TYPES)[number], data: photo.data } }] : []),
+      { type: "text" as const, text },
+    ] }],
     output_format: zodOutputFormat(Carousel),
     // se o Sonnet recusar, o servidor tenta outro modelo na mesma chamada
     betas: ["server-side-fallback-2026-07-01"],
