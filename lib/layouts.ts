@@ -32,10 +32,10 @@ export const LAYOUTS = {
     name: "Notas do celular",
     desc: "Parece uma nota do iPhone. Só texto, sem fotos.",
     rules: `- Imita prints do app Notas do celular: NÃO há fotos. Todos os quadrantes têm kind "text", menos o do produto (kind "product", que mostra a foto do produto colada na nota).
-- A capa ("hook") é o título da nota, 3 a 8 palavras, em primeira pessoa (ex.: "Minha rotina de sono que funcionou"). O "ai_prompt" da capa é "".
+- A capa ("hook") é o título da nota, 3 a 8 palavras, sem primeira pessoa (ex.: "Rotina pra quem acorda cansado"). O "ai_prompt" da capa é "".
 - Depois da capa, 4 slides: 3 seções da nota (slides 1 a 3) e o fechamento (slide 4).
-- Cada seção tem "title" curto (até 4 palavras) e 4 a 6 quadrantes, um por item de checklist. "tip" do item: 3 a 10 palavras, começando com minúscula, como alguém anotando para si mesmo.
-- O produto é EXATAMENTE UM item (kind "product"), escrito com o nome genérico.
+- Cada seção tem "title" curto (até 4 palavras) e 4 a 6 quadrantes, um por item de checklist. "tip" do item: 3 a 10 palavras, começando com minúscula, como uma anotação curta (sem primeira pessoa).
+- O produto é EXATAMENTE UM item (kind "product"), escrito com o nome genérico; o "ai_prompt" dele é "" (a nota usa a foto oficial).
 - Slide 4: fechamento, 1 quadrante kind "text", título "Siga para mais dicas", "tip" "".`,
   },
 } as const;

@@ -123,13 +123,15 @@ const STYLE = {
 } as const;
 
 /** FLUX.2 no fal.ai. O filtro de segurança devolve imagem preta: nesse caso tenta 1x com roupa explícita. */
-export async function generate(prompt: string, kind: keyof typeof STYLE): Promise<Buffer> {
+/** ref: foto do produto; com ela usa o FLUX.2 edit, que põe o produto real numa cena nova */
+export async function generate(prompt: string, kind: keyof typeof STYLE, ref?: string): Promise<Buffer> {
   for (const extra of ["", ", fully clothed, wearing pajamas or casual clothes"]) {
-    const r = await fetch("https://fal.run/fal-ai/flux-2", {
+    const r = await fetch(`https://fal.run/fal-ai/flux-2${ref ? "/edit" : ""}`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Key ${process.env.FAL_KEY ?? ""}` },
       body: JSON.stringify({
-        prompt: prompt + extra + STYLE[kind],
+        ...(ref && { image_urls: [ref] }),
+        prompt: (ref ? "Keep this exact product identical to the reference image (same packaging, colors and printed text). " : "") + prompt + extra + STYLE[kind],
         image_size: { width: 768, height: 1024 },
         num_images: 1,
         output_format: "jpeg",

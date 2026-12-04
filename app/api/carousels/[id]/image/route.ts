@@ -29,12 +29,22 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       const body = await req.json();
       key = String(body.key);
       const p = promptFor(row.spec as Spec, key);
-      if (p.kind === "product" || p.kind === "text" || !p.prompt) throw new Error("Este quadrante não tem foto gerada");
+      if (body.original === true && p.kind === "product") {
+        // volta para a foto oficial do produto
+        await sql`update carousels set images = images - ${key} where id = ${id}`;
+        return Response.json({ key, url: null });
+      }
+      // carrossel antigo: produto sem descrição de cena usa uma cena neutra
+      if (p.kind === "product" && !p.prompt) p.prompt = "the product on a wooden table at home in soft natural light";
+      if (p.kind === "text" || !p.prompt) throw new Error("Este quadrante não tem foto gerada");
       // reserva antes de gastar: trocar uma imagem que já existe conta no limite (atômico contra cliques em paralelo)
       const ok = await sql`update carousels set regens = regens + (case when jsonb_exists(images, ${key}) then 1 else 0 end)
         where id = ${id} and (not jsonb_exists(images, ${key}) or regens < ${MAX_REGENS}) returning id`;
       if (!ok.length) throw new Error(`Limite de ${MAX_REGENS} trocas de imagem por carrossel`);
-      url = await store("ia.jpg", await generate(p.prompt, p.kind));
+      // produto: cena nova gerada a partir da foto oficial (referência), para não destoar das outras fotos
+      url = p.kind === "product"
+        ? await store("produto-cena.jpg", await generate(p.prompt, "object", (row.product as { image: string }).image))
+        : await store("ia.jpg", await generate(p.prompt, p.kind));
     }
     // jsonb_set atômico: várias imagens chegam em paralelo
     await sql`update carousels set images = jsonb_set(images, ${[key]}, to_jsonb(${url}::text)) where id = ${id}`;

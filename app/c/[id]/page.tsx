@@ -26,7 +26,7 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
     });
   }, [id]);
 
-  const image = useCallback(async (key: string, body?: File) => {
+  const image = useCallback(async (key: string, body?: File | "original") => {
     setBusy((b) => ({ ...b, [key]: true }));
     const init: RequestInit = { method: "POST" };
     if (body instanceof File) {
@@ -34,10 +34,15 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
       form.set("key", key);
       form.set("file", body);
       init.body = form;
-    } else init.body = JSON.stringify({ key });
+    } else init.body = JSON.stringify(body === "original" ? { key, original: true } : { key });
     const r = await fetch(`/api/carousels/${id}/image`, init);
     const data = await r.json();
-    if (r.ok) setRow((row) => row && { ...row, images: { ...row.images, [key]: data.url } });
+    if (r.ok) setRow((row) => {
+      if (!row) return row;
+      const images = { ...row.images, [key]: data.url };
+      if (!data.url) delete images[key]; // voltou para a foto original do produto
+      return { ...row, images };
+    });
     else setMsg(data.error);
     setBusy((b) => ({ ...b, [key]: false }));
   }, [id]);
@@ -49,7 +54,7 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
     started.current = true;
     const todo = keys(row.spec).filter((k) => {
       const p = promptFor(row.spec, k);
-      return !row.images[k] && p.prompt && p.kind !== "product" && p.kind !== "text"; // Notas e produto não geram foto
+      return !row.images[k] && p.prompt && p.kind !== "text"; // produto ganha cena a partir da foto oficial; Notas não gera
     });
     const worker = async () => { for (let k; (k = todo.shift()); ) await image(k); };
     worker(); worker();
@@ -101,10 +106,10 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
 
   const tile = (key: string, x: number, y: number, w = QW, h = QH) => {
     const kind = kindOf(spec, key);
-    const src = kind === "product" ? product.image : images[key];
+    const src = images[key] ?? (kind === "product" ? product.image : undefined);
     const full = w === W && h === H;
     return (
-      <div key={key} className={`tile${full ? " full" : ""}${w === W && !full ? " wide" : ""}${kind === "product" ? " product" : ""}${key === "cover" ? " bw" : ""}${sel === key ? " selected" : ""}`}
+      <div key={key} className={`tile${full ? " full" : ""}${w === W && !full ? " wide" : ""}${kind === "product" && !images[key] ? " product" : ""}${key === "cover" ? " bw" : ""}${sel === key ? " selected" : ""}`}
         style={{ left: x, top: y, width: w, height: h, ["--trot" as string]: full ? "0deg" : ROT[+(key.split("q")[1] ?? 0)] }} onClick={() => setSel(key)} role="button" aria-label="Trocar imagem">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {src && <img src={src} alt="" crossOrigin="anonymous" />}
@@ -183,8 +188,8 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
     if (layout === "lista") return (
       <>
         {tile(`s${si}q0`, 0, 0, W, H)}
-        {/* número escuro sobre a foto do produto, que tem fundo branco */}
-        <div className={`bignum${s.quads[0]?.kind === "product" ? " dark" : ""}`} aria-hidden="true">{i}</div>
+        {/* número escuro só sobre a foto oficial do produto (fundo branco); na cena gerada fica normal */}
+        <div className={`bignum${s.quads[0]?.kind === "product" && !images[`s${si}q0`] ? " dark" : ""}`} aria-hidden="true">{i}</div>
         {text(s.title, setTitle(si), H * 0.68, W / 2, 72, W - 140, "hook item")}
         {s.quads[0] && text(s.quads[0].tip, setTip(si, 0), H * 0.82, W / 2, 46, W - 160, "tip")}
       </>
@@ -266,7 +271,7 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
         ))}
       </div>
 
-      {sel && <ImagePanel key={sel} spec={spec} k={sel} busy={!!busy[sel]} onGenerate={() => image(sel)} onUpload={(f) => image(sel, f)} onClose={() => setSel(null)} />}
+      {sel && <ImagePanel key={sel} spec={spec} k={sel} busy={!!busy[sel]} onGenerate={() => image(sel)} onUpload={(f) => image(sel, f)} onOriginal={() => image(sel, "original")} onClose={() => setSel(null)} />}
 
       <div className="panel">
         <CaptionBox spec={spec} onCopied={() => setMsg("Legenda copiada")}
@@ -317,17 +322,18 @@ function kindOf(spec: Spec, key: string) {
   return spec.slides[si].quads[qi].kind;
 }
 
-function ImagePanel({ spec, k, busy, onGenerate, onUpload, onClose }: {
-  spec: Spec; k: string; busy: boolean; onGenerate: () => void; onUpload: (f: File) => void; onClose: () => void;
+function ImagePanel({ spec, k, busy, onGenerate, onUpload, onOriginal, onClose }: {
+  spec: Spec; k: string; busy: boolean; onGenerate: () => void; onUpload: (f: File) => void; onOriginal: () => void; onClose: () => void;
 }) {
-  if (kindOf(spec, k) === "product") return (
-    <div className="panel"><span>Este quadrante usa a foto real do produto.</span><button className="btn" onClick={onClose}>Fechar</button></div>
-  );
+  const product = kindOf(spec, k) === "product";
   return (
     <div className="panel">
-      <span className="muted">Gere outra versão desta foto ou envie a sua.</span>
+      <span className="muted">{product
+        ? "Foto do produto numa cena criada a partir da foto oficial. Confira se o produto ficou igual ao real."
+        : "Gere outra versão desta foto ou envie a sua."}</span>
       <div className="bar" style={{ margin: 0 }}>
-        <button className="btn primary" disabled={busy} onClick={onGenerate}>{busy ? "Gerando…" : "Gerar outra"}</button>
+        <button className="btn primary" disabled={busy} onClick={onGenerate}>{busy ? "Gerando…" : product ? "Gerar outra cena" : "Gerar outra"}</button>
+        {product && <button className="btn" disabled={busy} onClick={onOriginal}>Usar foto original</button>}
         <label className="btn">
           Enviar minha foto
           <input type="file" accept="image/*" hidden onChange={(e) => e.target.files?.[0] && onUpload(e.target.files[0])} />

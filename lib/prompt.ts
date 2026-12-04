@@ -12,7 +12,6 @@ export const HOOK_RULES = `- "hook": 4 a 10 palavras, PT-BR, falando com "você"
   • segredo: "Ninguém te conta isso sobre dormir mal"
   • pare de: "Pare de tomar café depois das 18h"
   • você está fazendo errado: "Você está limpando a pele do jeito errado"
-  • confissão: "Eu acordava cansado até descobrir isso"
   • desafio de identidade: "Seu sono está sabotando seu glow up"
   • lista com vilão (layout Lista): "6 coisas no seu quarto que roubam seu sono"
 - Se tiver número ("4 sinais", "6 coisas"), ele tem que ser igual à quantidade de itens que o carrossel mostra (no Mosaico, o slide de sinais tem 4; na Lista, são 6 itens).
@@ -25,12 +24,13 @@ const COMMON = `## Regras de texto (PT-BR)
 - Nada de nomes de marca.
 - Nenhuma dica se repete no carrossel.
 - Toda dica é uma coisa concreta, que dá para VER ou fazer (um objeto, um lugar, uma ação). Ex.: "quarto bem escuro", "chá de camomila". Nada abstrato como "cuide do seu descanso".
-- Benefício PODE e deve aparecer, de forma leve e como experiência ou objetivo: "durmo melhor desde que comecei", "acordo mais disposto", "pra quem quer dormir melhor", "pele com cara de descansada".
+- NUNCA escreva em primeira pessoa (nada de "eu", "meu", "minha", "deixo", "uso", "virou parte da minha rotina"): fale com "você" ou de forma impessoal, em todos os textos (gancho, títulos, dicas, porquês, legenda).
+- Benefício PODE e deve aparecer, de forma leve e como objetivo ou sensação: "pra quem quer dormir melhor", "pra acordar mais disposto", "o ar fica mais agradável", "pele com cara de descansada".
 - Benefício NÃO pode ser promessa, garantia ou tratamento: nada de "garantido", "vai acabar com", "resolve", "cura", "trata", prazos ("em 7 dias"), números ou porcentagens, "antes e depois", nome de doença ou condição médica (apneia, insônia, acne, dermatite…) nem comparação com remédio.
 - Escreva como uma lista de amigo, não como anúncio: nunca use "experimente", "use", "compre", "aproveite" nem imperativos de venda.
 - O produto entra só com o nome genérico do item (ex.: "fita bucal para dormir"), no mesmo tom das outras dicas, e deve parecer conselho, não anúncio.
 - Cada dica precisa ser útil por si só: nada de enchimento (ex.: "avental e música", "cabelo preso").
-- Se o criador mandar o jeito ou a opinião dele, escreva com essa personalidade e use os argumentos dele. Afirmação forte de saúde vira opinião ou experiência pessoal (ex.: "plástico faz mal" vira "poliéster é plástico, prefiro algodão na pele").
+- Se o criador mandar o jeito ou a opinião dele, escreva com essa personalidade e use os argumentos dele, sem primeira pessoa. Afirmação forte de saúde vira um motivo leve (ex.: "plástico faz mal" vira "poliéster é plástico; algodão é mais gostoso na pele").
 
 ## Cada quadrante
 - "tip": o texto do quadrante (no fechamento, "").
@@ -39,7 +39,7 @@ const COMMON = `## Regras de texto (PT-BR)
 - "query": só para kind "object": busca no banco de imagens em INGLÊS, 2 a 4 substantivos concretos, minúsculos, no singular, SEM NENHUM adjetivo (ex.: "chamomile tea cup", "blackout curtain bedroom"). Para os outros kinds, "".
 - Prefira "object" a "person" sempre que a dica puder ser mostrada sem uma pessoa.
 - "stock": true só para "object" que é UM objeto comum, sozinho, sem contexto (ex.: "óculos de sol", "copo de água"). false para cena, contexto ou ação e para os outros kinds. Na dúvida, false.
-- "ai_prompt": para "person" e "object": descrição em INGLÊS de uma foto realista, sem texto na imagem. Para "product" e "text", "".
+- "ai_prompt": para "person" e "object": descrição em INGLÊS de uma foto realista, sem texto na imagem. Para "product": em INGLÊS, a CENA onde o produto aparece em uso ou no ambiente certo, começando por "the product" (ex.: "the product box on a wooden bedside table next to a lamp at night"); não descreva o produto em detalhe, a foto oficial é usada como referência. Para "text", "".
 
 ## Capa
 ${HOOK_RULES}
