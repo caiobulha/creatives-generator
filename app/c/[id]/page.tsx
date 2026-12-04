@@ -3,9 +3,10 @@ import { toJpeg } from "html-to-image";
 import Link from "next/link";
 import Loading from "@/components/Loading";
 import { use, useCallback, useEffect, useRef, useState } from "react";
-import { keys, promptFor, type Row, type Spec } from "@/lib/schema";
+import { keys, promptFor, type Images, type Row, type Spec } from "@/lib/schema";
 import { STYLES, type StyleId } from "@/lib/styles";
 
+const MAX_SLIDES = 20; // mesmo limite do servidor
 const QW = 540, QH = 720, W = 1080, H = 1440;
 const ROT = ["-2.5deg", "2deg", "1.5deg", "-2deg"]; // inclinação das dicas no estilo Feminino, para parecer colado à mão
 
@@ -17,6 +18,9 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
   const [msg, setMsg] = useState("");
   const [hooksBusy, setHooksBusy] = useState(false);
   const slides = useRef<(HTMLDivElement | null)[]>([]);
+  // salvamentos em fila: dois cliques rápidos não podem chegar ao servidor fora de ordem
+  const saving = useRef(Promise.resolve());
+  const save = (body: unknown) => { saving.current = saving.current.then(() => fetch(`/api/carousels/${id}`, { method: "PATCH", body: JSON.stringify(body) })).then(() => {}, () => {}); };
 
   useEffect(() => {
     fetch(`/api/carousels/${id}`).then((r) => {
@@ -73,14 +77,35 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
     const next = structuredClone(spec);
     mut(next);
     setRow((r) => r && { ...r, spec: next });
-    fetch(`/api/carousels/${id}`, { method: "PATCH", body: JSON.stringify(next) });
+    save(next);
   }
 
   const pending = Object.values(busy).some(Boolean);
 
+  // duplica (dup) ou exclui o slide si; as fotos andam junto (chaves s{slide}q{quad} mudam de número)
+  function slideOp(si: number, dup: boolean) {
+    if (!dup && !confirm("Excluir este slide?")) return;
+    const next = structuredClone(spec);
+    if (dup) next.slides.splice(si + 1, 0, structuredClone(spec.slides[si]));
+    else next.slides.splice(si, 1);
+    const imgs: Images = {};
+    for (const [k, v] of Object.entries(images)) {
+      const m = k.match(/^s(\d+)q(\d+)$/);
+      if (!m) { imgs[k] = v; continue; }
+      const s = +m[1];
+      if (dup) {
+        imgs[`s${s > si ? s + 1 : s}q${m[2]}`] = v;
+        if (s === si) imgs[`s${si + 1}q${m[2]}`] = v;
+      } else if (s !== si) imgs[`s${s > si ? s - 1 : s}q${m[2]}`] = v;
+    }
+    setSel(null); // a foto selecionada pode ter mudado de número ou sumido
+    setRow((r) => r && { ...r, spec: next, images: imgs });
+    save({ spec: next, images: imgs });
+  }
+
   function setStyle(style: StyleId) {
     setRow((r) => r && { ...r, style });
-    fetch(`/api/carousels/${id}`, { method: "PATCH", body: JSON.stringify({ style }) });
+    save({ style });
   }
 
   async function download() {
@@ -234,7 +259,7 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
       {msg === "Preparando as imagens…" && <Loading messages={["Montando os slides…", "Preparando as imagens…", "Quase lá…"]} />}
       <Link href="/app" className="small">← Meus carrosséis</Link>
       <h1>{product.title}</h1>
-      <p className="muted">Toque num texto para editar. Toque numa foto para trocar.</p>
+      <p className="muted">Toque num texto para editar. Toque numa foto para trocar. Use ＋ para duplicar um slide e 🗑 para excluir.</p>
       <div className="bar">
         <button className="btn primary" onClick={download} disabled={pending}>Baixar para as Fotos</button>
         <span className="muted" role="status">{pending ? "Gerando imagens…" : msg}</span>
@@ -270,6 +295,11 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
         {[null, ...spec.slides].map((s, i) => (
           <div className="frame" key={i}>
             <span className="num">{i + 1}</span>
+            {/* capa e fechamento ficam fixos; enquanto gera foto não mexe na ordem (a foto cairia no slide errado) */}
+            {i > 0 && i < last && <div className="slide-ops">
+              <button disabled={pending || spec.slides.length >= MAX_SLIDES} onClick={() => slideOp(i - 1, true)} aria-label={`Duplicar slide ${i + 1}`} title="Duplicar slide">＋</button>
+              <button disabled={pending} onClick={() => slideOp(i - 1, false)} aria-label={`Excluir slide ${i + 1}`} title="Excluir slide">🗑</button>
+            </div>}
             <div className={`slide ${layout === "notas" ? "t-notas" : `t-${row.style}`} l-${layout}`} ref={(el) => { slides.current[i] = el; }}>
               {body(s, i)}
             </div>
