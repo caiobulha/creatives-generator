@@ -7,7 +7,7 @@ export const LAYOUTS = {
 - Slide 1: o PROBLEMA. Título tipo "Sinais de que…"; 4 sinais que o público reconhece em si mesmo.
 - Slides 2, 3 e 4: SOLUÇÕES, uma categoria por slide (ex.: ambiente, rotina, alimentação). 4 dicas por slide.
 - O produto aparece EXATAMENTE UMA VEZ, como uma das dicas de um slide de solução (kind "product"), no slide onde faz mais sentido.
-- Slide 5: fechamento, 1 único quadrante (foto inteira), título com a chamada pro carrinho laranja e o ganho do produto, até 7 palavras (ex.: "Sua noite leve tá no carrinho laranja 🛒").
+- Slide 5: fechamento, 1 único quadrante (foto inteira), título que manda tocar no carrinho do post NOMEANDO o produto pelo nome genérico, até 7 palavras (ex.: "A fita bucal tá no carrinho 🛒", "Toca no carrinho e leva a fita 🛒"); nunca uma frase vaga que não diga qual é o produto.
 - Dica ("tip"): 2 a 5 palavras, minúsculas, sem ponto final. As 4 dicas de um slide formam um conjunto coerente.`,
   },
   lista: {
@@ -17,7 +17,7 @@ export const LAYOUTS = {
 - Cada item tem 1 único quadrante (foto inteira). "title" é a dica, 2 a 5 palavras, começando com maiúscula. "tip" é uma frase de 6 a 14 palavras explicando o porquê, em tom de amigo, sem alegação de saúde.
 - Ordene do mais fácil ao mais surpreendente. O produto é EXATAMENTE UM dos itens 3 a 5 (kind "product"), com o nome genérico no "title".
 - A capa promete a lista com o número certo (ex.: "6 coisas que mudaram meu sono").
-- Slide 7: fechamento, 1 quadrante (foto inteira), título com a chamada pro carrinho laranja e o ganho do produto, até 7 palavras (ex.: "Sua noite leve tá no carrinho laranja 🛒"), "tip" "".`,
+- Slide 7: fechamento, 1 quadrante (foto inteira), título que manda tocar no carrinho do post NOMEANDO o produto pelo nome genérico, até 7 palavras (ex.: "A fita bucal tá no carrinho 🛒", "Toca no carrinho e leva a fita 🛒"); nunca uma frase vaga que não diga qual é o produto, "tip" "".`,
   },
   versus: {
     name: "Evite x Prefira",
@@ -26,7 +26,7 @@ export const LAYOUTS = {
 - Cada comparação tem "title" com o tema (até 4 palavras) e EXATAMENTE 2 quadrantes: o primeiro é o que EVITAR, o segundo é o que PREFERIR no lugar. "tip": 2 a 5 palavras, minúsculas.
 - As duas fotos de uma comparação mostram a mesma situação, só que feita do jeito errado e do jeito certo.
 - O produto aparece EXATAMENTE UMA VEZ, como um "prefira" (kind "product").
-- Slide 5: fechamento, 1 quadrante (foto inteira), título com a chamada pro carrinho laranja e o ganho do produto, até 7 palavras (ex.: "Sua noite leve tá no carrinho laranja 🛒"), "tip" "".`,
+- Slide 5: fechamento, 1 quadrante (foto inteira), título que manda tocar no carrinho do post NOMEANDO o produto pelo nome genérico, até 7 palavras (ex.: "A fita bucal tá no carrinho 🛒", "Toca no carrinho e leva a fita 🛒"); nunca uma frase vaga que não diga qual é o produto, "tip" "".`,
   },
   notas: {
     name: "Notas do celular",
@@ -36,7 +36,7 @@ export const LAYOUTS = {
 - Depois da capa, 4 slides: 3 seções da nota (slides 1 a 3) e o fechamento (slide 4).
 - Cada seção tem "title" curto (até 4 palavras) e 4 a 6 quadrantes, um por item de checklist. "tip" do item: 3 a 10 palavras, começando com minúscula, como uma anotação curta (sem primeira pessoa).
 - O produto é EXATAMENTE UM item (kind "product"), escrito com o nome genérico; o "ai_prompt" dele é "" (a nota usa a foto oficial).
-- Slide 4: fechamento, 1 quadrante kind "text", título com a chamada pro carrinho laranja e o ganho do produto, até 7 palavras (ex.: "Sua noite leve tá no carrinho laranja 🛒"), "tip" "".`,
+- Slide 4: fechamento, 1 quadrante kind "text", título que manda tocar no carrinho do post NOMEANDO o produto pelo nome genérico, até 7 palavras (ex.: "A fita bucal tá no carrinho 🛒", "Toca no carrinho e leva a fita 🛒"); nunca uma frase vaga que não diga qual é o produto, "tip" "".`,
   },
 } as const;
 
