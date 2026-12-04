@@ -129,6 +129,7 @@ export async function generate(prompt: string, kind: keyof typeof STYLE, ref?: s
   for (const extra of ["", ", fully clothed, wearing pajamas or casual clothes"]) {
     const r = await fetch(`https://fal.run/fal-ai/flux-2${ref ? "/edit" : ""}`, {
       method: "POST",
+      signal: AbortSignal.timeout(50_000), // a função da Vercel morre em 60 s: melhor devolver erro e o editor tentar de novo
       headers: { "Content-Type": "application/json", Authorization: `Key ${process.env.FAL_KEY ?? ""}` },
       body: JSON.stringify({
         ...(ref && { image_urls: [ref] }),

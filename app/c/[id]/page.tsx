@@ -35,15 +35,21 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
       form.set("file", body);
       init.body = form;
     } else init.body = JSON.stringify(body === "original" ? { key, original: true } : { key });
-    const r = await fetch(`/api/carousels/${id}/image`, init);
-    const data = await r.json();
-    if (r.ok) setRow((row) => {
+    // uma falha (timeout, rede) não pode travar a fila: tenta de novo 1x e segue
+    let r: Response | null = null, data: { url?: string | null; error?: string } = {};
+    for (let attempt = 0; attempt < 2 && !r?.ok; attempt++) {
+      r = await fetch(`/api/carousels/${id}/image`, init).catch(() => null);
+      data = r ? await r.json().catch(() => ({ error: "A imagem demorou demais. Toque nela para tentar de novo." })) : { error: "Sem conexão. Toque na imagem para tentar de novo." };
+      if (body instanceof File) break; // upload não repete
+    }
+    if (r?.ok) setRow((row) => {
       if (!row) return row;
-      const images = { ...row.images, [key]: data.url };
-      if (!data.url) delete images[key]; // voltou para a foto original do produto
+      const images = { ...row.images };
+      if (data.url) images[key] = data.url;
+      else delete images[key]; // voltou para a foto original do produto
       return { ...row, images };
     });
-    else setMsg(data.error);
+    else setMsg(data.error ?? "Não consegui gerar a imagem. Toque nela para tentar de novo.");
     setBusy((b) => ({ ...b, [key]: false }));
   }, [id]);
 
