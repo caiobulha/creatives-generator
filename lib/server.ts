@@ -116,8 +116,9 @@ Estilos: "tiktok" (texto nativo do TikTok, combina com tudo, principalmente Mosa
 }
 
 const STYLE = {
-  person: ", amateur smartphone photo, ordinary everyday person with average looks, plain home lighting, slightly imperfect framing, unposed, natural skin texture, not cinematic, no bokeh, no text, no watermark",
-  object: ", amateur smartphone photo of an ordinary home, plain home lighting, no people, not cinematic, no text, no watermark",
+  // lifestyle bonito mas real (estilo Pinterest): testado contra a "foto de celular comum", que ficava sem graça
+  person: ", candid lifestyle photo shot on iPhone, soft natural window light, warm tones, attractive but real-looking person, clean cozy home, genuine expression, realistic skin texture, Pinterest style, no text, no watermark",
+  object: ", aesthetic lifestyle photo shot on iPhone, soft natural window light, warm cozy tones, clean styled home, tidy composition, inviting and desirable, Pinterest style, realistic, no people, no text, no watermark",
   // capa: retrato aspiracional; o P&B é aplicado na montagem do slide
   cover: ", black and white editorial portrait photo, attractive person, looking at the camera, film grain, soft window light, not a celebrity, no text, no watermark",
 } as const;

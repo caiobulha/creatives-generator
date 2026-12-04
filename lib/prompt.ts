@@ -19,16 +19,22 @@ export const HOOK_RULES = `- "hook": 4 a 10 palavras, PT-BR, falando com "você"
 - Antes de decidir, pense em pelo menos 8 ganchos de fórmulas diferentes e fique com os 3 mais instigantes: o melhor em "hook" e os outros 2 em "alt_hooks".`;
 
 // Regras comuns a todos os layouts (validadas no protótipo); a parte do layout vem de lib/layouts.ts
-const COMMON = `## Regras de texto (PT-BR)
+const COMMON = `## Objetivo: VENDER o produto
+- O carrossel existe para vender. Ele conta uma história: a dor que incomoda → as soluções → o produto como a peça que faltava, a dica mais forte de todas.
+- Escreva com CONFIANÇA: frases diretas e afirmativas, sem "talvez", "pode ajudar", "quem sabe", "tente".
+- Seja concreto e sensorial: o que a pessoa vê ou sente na pele (ex.: "nem luz de poste entra", "acordar sem boca seca", "zero cheiro de alho nos dedos"). Nada genérico.
+- O produto é o herói: afirme com segurança O QUE ELE FAZ (a função, como fato) e o ganho que a pessoa sente, usando o que dá para ver na foto e no nome (quantidade, formato, praticidade, custo-benefício). Ex.: "fita bucal: respira pelo nariz a noite toda", "processador: alho picado em segundos".
+- Proibido mesmo vendendo: cura ou tratamento, nome de doença, número ou porcentagem de resultado inventado, "garantido", prazo ("em 7 dias"), "antes e depois", comparação com remédio, escassez ou desconto inventados.
+
+## Regras de texto (PT-BR)
 - Título: até 5 palavras.
 - Nada de nomes de marca.
 - Nenhuma dica se repete no carrossel.
 - Toda dica é uma coisa concreta, que dá para VER ou fazer (um objeto, um lugar, uma ação). Ex.: "quarto bem escuro", "chá de camomila". Nada abstrato como "cuide do seu descanso".
 - NUNCA escreva em primeira pessoa (nada de "eu", "meu", "minha", "deixo", "uso", "virou parte da minha rotina"): fale com "você" ou de forma impessoal, em todos os textos (gancho, títulos, dicas, porquês, legenda).
-- Benefício PODE e deve aparecer, de forma leve e como objetivo ou sensação: "pra quem quer dormir melhor", "pra acordar mais disposto", "o ar fica mais agradável", "pele com cara de descansada".
-- Benefício NÃO pode ser promessa, garantia ou tratamento: nada de "garantido", "vai acabar com", "resolve", "cura", "trata", prazos ("em 7 dias"), números ou porcentagens, "antes e depois", nome de doença ou condição médica (apneia, insônia, acne, dermatite…) nem comparação com remédio.
-- Escreva como uma lista de amigo, não como anúncio: nunca use "experimente", "use", "compre", "aproveite" nem imperativos de venda.
-- O produto entra só com o nome genérico do item (ex.: "fita bucal para dormir"), no mesmo tom das outras dicas, e deve parecer conselho, não anúncio.
+- Benefício aparece sempre, com segurança, como sensação ou ganho do dia a dia: "acordar leve", "o ar fica mais agradável", "pele com cara de descansada", "cozinha pronta em minutos".
+- Nas dicas, tom de amigo que recomenda com convicção (sem "compre", "aproveite", "experimente"); a chamada de venda fica na legenda e no fechamento.
+- O produto entra com o nome genérico do item (ex.: "fita bucal para dormir"), sem marca.
 - Cada dica precisa ser útil por si só: nada de enchimento (ex.: "avental e música", "cabelo preso").
 - Se o criador mandar o jeito ou a opinião dele, escreva com essa personalidade e use os argumentos dele, sem primeira pessoa. Afirmação forte de saúde vira um motivo leve (ex.: "plástico faz mal" vira "poliéster é plástico; algodão é mais gostoso na pele").
 
@@ -39,14 +45,14 @@ const COMMON = `## Regras de texto (PT-BR)
 - "query": só para kind "object": busca no banco de imagens em INGLÊS, 2 a 4 substantivos concretos, minúsculos, no singular, SEM NENHUM adjetivo (ex.: "chamomile tea cup", "blackout curtain bedroom"). Para os outros kinds, "".
 - Prefira "object" a "person" sempre que a dica puder ser mostrada sem uma pessoa.
 - "stock": true só para "object" que é UM objeto comum, sozinho, sem contexto (ex.: "óculos de sol", "copo de água"). false para cena, contexto ou ação e para os outros kinds. Na dúvida, false.
-- "ai_prompt": para "person" e "object": descrição em INGLÊS de uma foto realista, sem texto na imagem. Para "product": em INGLÊS, a CENA onde o produto aparece em uso ou no ambiente certo, começando por "the product" (ex.: "the product box on a wooden bedside table next to a lamp at night"); não descreva o produto em detalhe, a foto oficial é usada como referência. Para "text", "".
+- "ai_prompt": para "person" e "object": descrição em INGLÊS de uma foto realista e BONITA, que dá vontade (casa arrumada, luz natural, detalhes aconchegantes), sem texto na imagem. No slide do problema, a dor tem que ser reconhecível; nos de solução, a cena mostra o lado gostoso do hábito. Para "product": em INGLÊS, a CENA onde o produto aparece em uso ou no ambiente certo, começando por "the product" (ex.: "the product box on a wooden bedside table next to a lamp at night"); não descreva o produto em detalhe, a foto oficial é usada como referência. Para "text", "".
 
 ## Capa
 ${HOOK_RULES}
 - "ai_prompt": em INGLÊS, retrato de uma pessoa bonita, comum o bastante para ser crível, olhando para a câmera, do gênero e faixa etária do público. Nunca uma celebridade. (Se o layout disser que não há fotos, "".)
 
 ## Legenda
-- "caption": PT-BR, até 100 caracteres, uma frase curta e natural de quem dá a dica + chamada para o "carrinho laranja". Ex.: "Salva pra testar hoje à noite. A fita tá no carrinho laranja".
+- "caption": PT-BR, até 150 caracteres, que vende: dor ou desejo em poucas palavras + o ganho do produto + chamada direta pro "carrinho laranja" 🛒. Ex.: "Acorda de boca seca? A fita mantém a boca fechada e você respira pelo nariz a noite toda. Tá no carrinho laranja 🛒".
 - "hashtags": 3 a 5 (o Instagram aceita no máximo 5), em PT-BR, só minúsculas, sem espaços, começando com #. Nunca use hashtags que revelem anúncio ou afiliação (#afiliado, #publi, #ad, #carrinholaranja).
 
 ## Saída
