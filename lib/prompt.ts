@@ -16,6 +16,8 @@ export const HOOK_RULES = `- "hook": 4 a 10 palavras, PT-BR, falando com "você"
   • lista com vilão (layout Lista): "6 coisas no seu quarto que roubam seu sono"
 - Se tiver número ("4 sinais", "6 coisas"), ele tem que ser igual à quantidade de itens que o carrossel mostra (no Mosaico, o slide de sinais tem 4; na Lista, são 6 itens).
 - Proibido: lista genérica sem dor nem surpresa (ex.: "6 coisas que mudaram meu jeito de dormir", "Dicas para dormir melhor"), frase poética ou vaga (ex.: "Sua noite começa antes de deitar", "Cuide de você"), estatística inventada, promessa de resultado, citar o produto.
+- O gancho é uma PROMESSA, e o carrossel inteiro tem que cumprir: se promete causas ("coisas que explicam sua boca seca"), cada item é uma causa daquela dor; se promete soluções, cada item resolve AQUELA dor. Nada de item que fuja do tema do gancho (ex.: gancho sobre boca seca com dica genérica de "quarto escuro").
+- Os 3 ganchos têm que servir para o MESMO carrossel: só ofereça alternativas que os slides cumprem.
 - Antes de decidir, pense em pelo menos 8 ganchos de fórmulas diferentes e fique com os 3 mais instigantes: o melhor em "hook" e os outros 2 em "alt_hooks".`;
 
 // Regras comuns a todos os layouts (validadas no protótipo); a parte do layout vem de lib/layouts.ts
@@ -25,6 +27,10 @@ const COMMON = `## Objetivo: VENDER o produto
 - Seja concreto e sensorial: o que a pessoa vê ou sente na pele (ex.: "nem luz de poste entra", "acordar sem boca seca", "zero cheiro de alho nos dedos"). Nada genérico.
 - O produto é o herói: afirme com segurança O QUE ELE FAZ (a função, como fato) e o ganho que a pessoa sente, usando o que dá para ver na foto e no nome (quantidade, formato, praticidade, custo-benefício). Ex.: "fita bucal: respira pelo nariz a noite toda", "processador: alho picado em segundos".
 - Proibido mesmo vendendo: cura ou tratamento, nome de doença, número ou porcentagem de resultado inventado, "garantido", prazo ("em 7 dias"), "antes e depois", comparação com remédio, escassez ou desconto inventados.
+
+## Coerência (o erro que mais derruba o carrossel)
+- Escolha UMA dor ou desejo específico do público e construa TUDO em volta dela: gancho, títulos, dicas e o produto como a resposta principal.
+- Escreva os slides primeiro e o gancho por último. Antes de responder, confira slide por slide: "isto entrega exatamente o que a capa prometeu?". Se não entrega, troque o item ou o gancho.
 
 ## Regras de texto (PT-BR)
 - Título: até 5 palavras.
@@ -49,6 +55,7 @@ const COMMON = `## Objetivo: VENDER o produto
 
 ## Capa
 ${HOOK_RULES}
+- "ai_prompt" da capa combina com o gancho: gancho de dor mostra a pessoa sentindo aquela dor (ex.: acordando cansada, mão na boca seca), gancho de desejo mostra a pessoa já com o ganho. Nunca uma expressão que contradiga o gancho (sorrindo num gancho de dor).
 - "ai_prompt": em INGLÊS, retrato de uma pessoa bonita, comum o bastante para ser crível, olhando para a câmera, do gênero e faixa etária do público. Nunca uma celebridade. (Se o layout disser que não há fotos, "".)
 
 ## Legenda
