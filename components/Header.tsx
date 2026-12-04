@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { getUser } from "@/lib/auth";
+import Menu from "./Menu";
+import NavLink from "./NavLink";
 
 export default async function Header() {
   const user = await getUser();
@@ -18,15 +20,10 @@ export default async function Header() {
         <span className="dot" aria-hidden="true" />Carrinho Laranja
       </Link>
       <nav className="nav" aria-label="Principal">
-        {links.map((l) => <Link key={l.href} href={l.href} className="navlink">{l.label}</Link>)}
-        <Link href={cta.href} className="btn primary sm">{cta.label}</Link>
+        {links.map((l) => <NavLink key={l.href} href={l.href} className="navlink">{l.label}</NavLink>)}
+        <NavLink href={cta.href} className="btn primary sm">{cta.label}</NavLink>
         {/* celular: os links vão para um menu; o botão laranja fica sempre visível */}
-        <details className="menu">
-          <summary aria-label="Abrir menu"><span aria-hidden="true">☰</span></summary>
-          <div className="menu-panel">
-            {links.map((l) => <Link key={l.href} href={l.href}>{l.label}</Link>)}
-          </div>
-        </details>
+        <Menu links={links} />
       </nav>
     </header>
   );
