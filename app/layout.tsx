@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Anton, Caveat, DM_Serif_Display, Inter, Playfair_Display, Plus_Jakarta_Sans, TikTok_Sans } from "next/font/google";
+import { Anton, Caveat, DM_Serif_Display, Inter, Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
 import Header from "@/components/Header";
 import "./globals.css";
 
@@ -12,8 +12,6 @@ const hand = Caveat({ subsets: ["latin"], weight: "700", variable: "--font-hand"
 // estilos Revista (serifa editorial) e Bold (condensada)
 const editorial = DM_Serif_Display({ subsets: ["latin"], weight: "400", variable: "--font-editorial" });
 const condensed = Anton({ subsets: ["latin"], weight: "400", variable: "--font-condensed" });
-// estilo Nativo TikTok: a mesma fonte do texto do app
-const tiktok = TikTok_Sans({ subsets: ["latin"], weight: "600", variable: "--font-tiktok" });
 
 export const metadata: Metadata = {
   title: "Carrinho Laranja · Criativos que vendem no TikTok Shop",
@@ -22,7 +20,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" className={`${ui.variable} ${slide.variable} ${serif.variable} ${hand.variable} ${editorial.variable} ${condensed.variable} ${tiktok.variable}`}>
+    <html lang="pt-BR" className={`${ui.variable} ${slide.variable} ${serif.variable} ${hand.variable} ${editorial.variable} ${condensed.variable}`}>
       <body>
         <Header />
         {children}

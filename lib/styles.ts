@@ -1,6 +1,6 @@
 // Estilos visuais do carrossel: só CSS (app/globals.css, classes .t-*), trocam na hora sem gastar IA
 export const STYLES = {
-  tiktok: "Nativo TikTok", // igual aos carrosséis manuais do usuário (@maxxed.supply.co): fonte e contorno do texto do próprio TikTok
+  tiktok: "Nativo TikTok", // tamanhos e contorno dos carrosséis manuais do usuário (@maxxed.supply.co), com a fonte do Clássico (Inter Bold)
   classico: "Clássico",
   minimal: "Minimalista P&B",
   light: "Light",
