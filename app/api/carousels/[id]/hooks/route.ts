@@ -21,6 +21,8 @@ export async function POST(_: Request, { params }: { params: Promise<{ id: strin
     await sql`update carousels set spec = ${spec} where id = ${row.id}`;
     return Response.json({ spec });
   } catch (e) {
-    return Response.json({ error: (e as Error).message }, { status: 400 });
+    console.error("[hooks] falhou:", e); // aparece nos logs da Vercel com o erro da API
+    await sql`update carousels set regens = greatest(regens - 1, 0) where id = ${row.id}`; // falha não gasta troca
+    return Response.json({ error: "Não consegui gerar ganchos agora. Tente de novo." }, { status: 400 });
   }
 }

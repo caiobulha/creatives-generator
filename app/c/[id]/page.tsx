@@ -260,7 +260,7 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
             setHooksBusy(true);
             const r = await fetch(`/api/carousels/${id}/hooks`, { method: "POST" });
             const data = await r.json();
-            if (r.ok) setRow((x) => x && { ...x, spec: data.spec }); else setMsg(data.error);
+            if (r.ok) setRow((x) => x && { ...x, spec: data.spec }); else alert(data.error ?? "Não consegui gerar ganchos agora.");
             setHooksBusy(false);
           }}>✨ Gerar outros ganchos</button>
       </div>
