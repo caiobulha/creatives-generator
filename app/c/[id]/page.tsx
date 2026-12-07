@@ -28,11 +28,18 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
   }, []);
 
   useEffect(() => {
-    fetch(`/api/carousels/${id}`).then((r) => {
+    let t: ReturnType<typeof setTimeout>;
+    const load = () => fetch(`/api/carousels/${id}`).then((r) => {
       if (r.status === 401) location.href = `/entrar?next=/c/${id}`;
       else if (!r.ok) setMsg("Carrossel não encontrado");
-      else r.json().then(setRow);
+      else r.json().then((row: Row) => {
+        if (row.status === "gerando") { setMsg("A IA ainda está escrevendo este carrossel…"); t = setTimeout(load, 3000); }
+        else if (row.status === "erro") setMsg(`Não deu certo: ${row.error ?? "erro"}. Volte e tente de novo; não gastou seu carrossel.`);
+        else { setMsg((m) => (m.startsWith("A IA ainda") ? "" : m)); setRow(row); }
+      });
     });
+    load();
+    return () => clearTimeout(t);
   }, [id]);
 
   const image = useCallback(async (key: string, body?: File | "original") => {
@@ -75,7 +82,7 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
     worker(); worker();
   }, [row, image]);
 
-  if (!row) return <main className="muted">{msg || "Carregando…"}</main>;
+  if (!row) return <main><Link href="/app" className="small">← Meus carrosséis</Link><p className="muted" role="status">{msg || "Carregando…"}</p></main>;
   const { spec, product, images } = row;
 
   function edit(mut: (s: Spec) => void) {

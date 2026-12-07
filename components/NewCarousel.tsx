@@ -25,6 +25,7 @@ export default function NewCarousel({ left }: { left: number }) {
   const [why, setWhy] = useState(false);
   const [busy, setBusy] = useState<"" | "reading" | "writing">("");
   const [error, setError] = useState<{ text: string; upgrade?: boolean } | null>(null);
+  const [sent, setSent] = useState(false);
 
   if (left <= 0) return (
     <div className="card upsell">
@@ -53,8 +54,12 @@ export default function NewCarousel({ left }: { left: number }) {
   async function generate() {
     setBusy("writing");
     const data = await post("/api/carousels", { link, layout, style, angle, why });
-    if (data) return router.push(`/c/${data.id}`);
     setBusy("");
+    if (!data) return;
+    // a IA escreve em segundo plano: o carrossel aparece na lista como "escrevendo" e o formulário fica livre
+    setRec(null); setLink(""); setAngle(""); setWhy(false);
+    setSent(true);
+    router.refresh();
   }
 
   const tag = (on: boolean) => on && <span className="rec">Recomendado</span>;
@@ -62,12 +67,11 @@ export default function NewCarousel({ left }: { left: number }) {
   return (
     <div className="card new">
       {busy === "reading" && <Loading messages={["Lendo o produto…", "Escolhendo o melhor formato…"]} />}
-      {busy === "writing" && <Loading messages={["Lendo o produto…", "Escrevendo o gancho da capa…", "Montando as dicas…", "Pensando nas fotos…", "Escrevendo a legenda…", "Quase lá…"]} />}
       <form onSubmit={read} className="stack">
         <label htmlFor="link"><strong>Cole o link do produto do TikTok Shop</strong></label>
         <p className="muted small">No app: abra o produto → Compartilhar → Copiar link.</p>
         <div className="row">
-          <input id="link" className="field" value={link} onChange={(e) => { setLink(e.target.value); setRec(null); }}
+          <input id="link" className="field" value={link} onChange={(e) => { setLink(e.target.value); setRec(null); setSent(false); }}
             placeholder="https://vt.tiktok.com/..." inputMode="url" autoComplete="off" required disabled={!!busy} />
           {!rec && <button className="btn primary" disabled={!!busy}>{busy === "reading" ? "Lendo o produto…" : "Continuar"}</button>}
         </div>
@@ -118,10 +122,10 @@ export default function NewCarousel({ left }: { left: number }) {
             )}
           </fieldset>
 
-          <button className="btn primary lg" onClick={generate} disabled={!!busy}>{busy === "writing" ? "Escrevendo…" : "Gerar carrossel"}</button>
-          {busy === "writing" && <p className="muted small" role="status">A IA está escrevendo as dicas. Leva uns 30 segundos.</p>}
+          <button className="btn primary lg" onClick={generate} disabled={!!busy}>{busy === "writing" ? "Enviando…" : "Gerar carrossel"}</button>
         </>
       )}
+      {sent && <p className="ok small" role="status">Carrossel na fila! Ele aparece em "Meus carrosséis" abaixo e fica pronto em uns 30 segundos. Já pode colar outro link.</p>}
       {error && <p className="error small" role="alert">{error.text}{error.upgrade && <> · <Link href="/precos">ver planos</Link></>}</p>}
     </div>
   );

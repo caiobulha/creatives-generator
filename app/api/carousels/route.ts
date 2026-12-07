@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { getUser } from "@/lib/auth";
 import { isLayout } from "@/lib/layouts";
 import { isStyle } from "@/lib/styles";
@@ -6,7 +7,8 @@ import { readProduct, sql, store, writeCarousel } from "@/lib/server";
 
 export const maxDuration = 120;
 
-// cola o link -> lê o produto -> Sonnet escreve -> salva. As imagens são geradas depois, uma a uma, pela página do editor.
+// cola o link -> lê o produto -> o carrossel entra na lista como "gerando" e o Sonnet escreve em segundo plano.
+// As imagens são geradas depois, uma a uma, pela página do editor.
 export async function POST(req: Request) {
   const user = await getUser();
   if (!user) return Response.json({ error: "Entre na sua conta" }, { status: 401 });
@@ -24,9 +26,18 @@ export async function POST(req: Request) {
     const bytes = Buffer.from(await photo.arrayBuffer());
     const type = photo.headers.get("content-type")?.split(";")[0] ?? "image/png";
     product.image = await store("produto.jpg", bytes, type);
-    // a mesma foto vai para o Sonnet "ver" o produto (~R$ 0,01 a mais por carrossel)
-    const spec = await writeCarousel(product, layout, { angle, why: why === true, photo: { data: bytes.toString("base64"), type } });
-    const [row] = await sql`insert into carousels (user_id, product, spec, style, layout) values (${user.id}, ${product}, ${spec}, ${style}, ${layout}) returning id`;
+    const [row] = await sql`insert into carousels (user_id, product, style, layout, status) values (${user.id}, ${product}, ${style}, ${layout}, 'gerando') returning id`;
+    // roda depois da resposta (até o maxDuration): a pessoa segue usando o site enquanto a IA escreve
+    after(async () => {
+      try {
+        // a mesma foto vai para o Sonnet "ver" o produto (~R$ 0,01 a mais por carrossel)
+        const spec = await writeCarousel(product, layout, { angle, why: why === true, photo: { data: bytes.toString("base64"), type } });
+        await sql`update carousels set spec = ${spec}, status = 'pronto' where id = ${row.id}`;
+      } catch (e) {
+        console.error("[carrossel] falhou:", (e as Error).message);
+        await sql`update carousels set status = 'erro', error = ${(e as Error).message} where id = ${row.id}`;
+      }
+    });
     return Response.json({ id: row.id });
   } catch (e) {
     return Response.json({ error: (e as Error).message }, { status: 400 });

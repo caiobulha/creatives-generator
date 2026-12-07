@@ -10,6 +10,10 @@ create table if not exists carousels (
 alter table carousels add column if not exists regens int not null default 0;
 alter table carousels add column if not exists style text not null default 'classico'; -- ver lib/styles.ts
 alter table carousels add column if not exists layout text not null default 'mosaico'; -- ver lib/layouts.ts
+-- a IA escreve em segundo plano: o carrossel aparece na lista como 'gerando' (spec ainda nulo) e vira 'pronto' ou 'erro'
+alter table carousels add column if not exists status text not null default 'pronto';
+alter table carousels add column if not exists error text;
+alter table carousels alter column spec drop not null;
 
 create table if not exists users (
   id uuid primary key default gen_random_uuid(),

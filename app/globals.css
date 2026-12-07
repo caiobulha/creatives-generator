@@ -360,3 +360,10 @@ select { font: inherit; border: 1px solid var(--line); border-radius: 8px; paddi
 /* páginas de privacidade e termos */
 .legal { max-width: 720px; line-height: 1.6; } .legal li { margin-bottom: 6px; }
 .foot { text-align: center; font-size: 14px; color: var(--muted, #6b7280); padding: 24px 16px 40px; } .foot a { color: inherit; }
+/* carrossel sendo escrito / que falhou, na lista */
+.thumb.gerando .ph, .thumb.erro .ph { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; padding: 16px; }
+.thumb.erro .ph { color: #b42318; }
+.spin { width: 28px; height: 28px; border: 3px solid var(--line); border-top-color: var(--orange); border-radius: 50%; animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spin { animation-duration: 3s; } }
+.thumb.gerando .small, .thumb.erro .small { -webkit-line-clamp: 4; }

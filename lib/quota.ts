@@ -3,19 +3,23 @@ import type { User } from "./auth";
 import { PLANS } from "./plans";
 import { sql } from "./server";
 
+// falhou, ou ficou "gerando" além do tempo máximo da função (morreu sem gravar o erro): não conta
+export const FAILED = "(status = 'erro' or (status = 'gerando' and created_at < now() - interval '5 minutes'))";
+const COUNTS = `not ${FAILED}`;
+
 /** Carrosséis usados no período: no teste grátis conta tudo; nos planos, o mês corrente. */
 export async function usage(user: Pick<User, "id" | "plan">) {
   const plan = PLANS[user.plan];
   // shortcut: período = mês do calendário; quando houver cobrança recorrente, usar a data de renovação da assinatura
   const [r] = plan.monthly
-    ? await sql`select count(*)::int as n from carousels where user_id = ${user.id} and created_at >= date_trunc('month', now())`
-    : await sql`select count(*)::int as n from carousels where user_id = ${user.id}`;
+    ? await sql`select count(*)::int as n from carousels where user_id = ${user.id} and created_at >= date_trunc('month', now()) and ${sql.unsafe(COUNTS)}`
+    : await sql`select count(*)::int as n from carousels where user_id = ${user.id} and ${sql.unsafe(COUNTS)}`;
   return { used: r.n as number, quota: plan.quota, left: Math.max(0, plan.quota - r.n) };
 }
 
 /** Carrossel do usuário (ou qualquer um, se admin). */
 export async function ownCarousel(user: User, id: string) {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
-  const [row] = await sql`select id, user_id, product, spec, images, style, layout from carousels where id = ${id}`;
+  const [row] = await sql`select id, user_id, product, spec, images, style, layout, status, error from carousels where id = ${id}`;
   return row && (row.user_id === user.id || user.admin) ? row : null;
 }
