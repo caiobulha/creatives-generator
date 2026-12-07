@@ -36,3 +36,14 @@ create table if not exists sessions (
   user_id uuid not null references users(id) on delete cascade,
   expires_at timestamptz not null
 );
+
+-- conta do TikTok conectada (Login Kit); tokens criptografados com a chave do app (lib/tiktok.ts)
+create table if not exists tiktok (
+  user_id uuid primary key references users(id) on delete cascade,
+  open_id text not null,
+  name text not null default '',
+  access_token text not null,
+  refresh_token text not null,
+  expires_at timestamptz not null,
+  refresh_expires_at timestamptz not null
+);

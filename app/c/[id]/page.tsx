@@ -23,6 +23,11 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
   const save = (body: unknown) => { saving.current = saving.current.then(() => fetch(`/api/carousels/${id}`, { method: "PATCH", body: JSON.stringify(body) })).then(() => {}, () => {}); };
 
   useEffect(() => {
+    const t = new URLSearchParams(location.search).get("tiktok");
+    if (t) setMsg({ conectado: "TikTok conectado. Toque em Enviar para o TikTok.", cancelado: "Conexão com o TikTok cancelada.", erro: "Não consegui conectar o TikTok. Tente de novo." }[t] ?? "");
+  }, []);
+
+  useEffect(() => {
     fetch(`/api/carousels/${id}`).then((r) => {
       if (r.status === 401) location.href = `/entrar?next=/c/${id}`;
       else if (!r.ok) setMsg("Carrossel não encontrado");
@@ -108,8 +113,7 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
     save({ style });
   }
 
-  async function download() {
-    setMsg("Preparando as imagens…");
+  async function render() {
     const files: File[] = [];
     for (const [i, node] of slides.current.entries()) {
       if (!node) continue;
@@ -120,6 +124,38 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
       });
       files.push(new File([await (await fetch(url)).blob()], `slide_${i + 1}.jpg`, { type: "image/jpeg" }));
     }
+    return files;
+  }
+
+  // rascunho na caixa de entrada do TikTok: lá a pessoa põe o produto, a música e publica
+  async function sendTikTok() {
+    const connectUrl = `/api/tiktok/connect?next=/c/${id}`;
+    const st = await fetch("/api/tiktok").then((r) => r.json()).catch(() => ({}));
+    if (!st.account) { location.href = connectUrl; return; }
+    setMsg("Enviando para o TikTok…");
+    try {
+      const urls: string[] = [];
+      for (const f of await render()) {
+        const form = new FormData();
+        form.set("file", f);
+        const r = await fetch(`/api/carousels/${id}/tiktok`, { method: "POST", body: form });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error);
+        urls.push(d.url);
+      }
+      const r = await fetch(`/api/carousels/${id}/tiktok`, { method: "POST", body: JSON.stringify({ urls }) });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error);
+      if (d.result === "reconnect") { location.href = connectUrl; return; }
+      setMsg(`Enviado para ${st.account.name || "o seu TikTok"}! Abra o TikTok: o rascunho chega na caixa de entrada.`);
+    } catch (e) {
+      setMsg(`Não consegui enviar: ${(e as Error).message || "tente de novo"}`);
+    }
+  }
+
+  async function download() {
+    setMsg("Preparando as imagens…");
+    const files = await render();
     // celular: a folha de compartilhar tem "Salvar imagens", que manda direto para as Fotos, na ordem
     if (navigator.canShare?.({ files })) {
       try { await navigator.share({ files }); setMsg(""); } catch { setMsg(""); }
@@ -257,11 +293,13 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
   return (
     <main>
       {msg === "Preparando as imagens…" && <Loading messages={["Montando os slides…", "Preparando as imagens…", "Quase lá…"]} />}
+      {msg === "Enviando para o TikTok…" && <Loading messages={["Montando os slides…", "Enviando para o TikTok…", "Quase lá…"]} />}
       <Link href="/app" className="small">← Meus carrosséis</Link>
       <h1>{product.title}</h1>
       <p className="muted">Toque num texto para editar. Toque numa foto para trocar. Use ＋ para duplicar um slide e 🗑 para excluir.</p>
       <div className="bar">
         <button className="btn primary" onClick={download} disabled={pending}>Baixar para as Fotos</button>
+        <button className="btn" onClick={sendTikTok} disabled={pending}>Enviar para o TikTok</button>
         <span className="muted" role="status">{pending ? "Gerando imagens…" : msg}</span>
       </div>
 
