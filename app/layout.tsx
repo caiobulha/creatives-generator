@@ -24,6 +24,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <Header />
         {children}
+        <footer className="foot"><a href="/termos">Termos de uso</a> · <a href="/privacidade">Privacidade</a></footer>
       </body>
     </html>
   );

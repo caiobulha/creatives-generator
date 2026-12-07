@@ -357,3 +357,6 @@ select { font: inherit; border: 1px solid var(--line); border-radius: 8px; paddi
 .hooks { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; } .hooks .chip { text-align: left; }
 .l-lista.t-revista .txt.tip::before { content: none; } /* a Lista já tem o número grande */
 .chip.gen { border-color: var(--orange); color: var(--orange); }
+/* páginas de privacidade e termos */
+.legal { max-width: 720px; line-height: 1.6; } .legal li { margin-bottom: 6px; }
+.foot { text-align: center; font-size: 14px; color: var(--muted, #6b7280); padding: 24px 16px 40px; } .foot a { color: inherit; }
