@@ -121,10 +121,18 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
     for (const [i, node] of slides.current.entries()) {
       if (!node) continue;
       // JPEG de verdade: o TikTok recusa PNG (toBlob ignora o type e sempre gera PNG)
-      const url = await toJpeg(node, {
+      const opts = {
         width: W, height: H, pixelRatio: 1, quality: 0.92, backgroundColor: "#ffffff",
         style: { transform: "none" }, // a miniatura é escalada; o arquivo sai em tamanho real
-      });
+      };
+      // Safari (iPhone) costuma desenhar sem as fotos nas primeiras vezes: repete até o arquivo parar de crescer
+      let url = await toJpeg(node, opts);
+      for (let t = 0; t < 4; t++) {
+        const again = await toJpeg(node, opts);
+        const grew = again.length > url.length * 1.01;
+        url = again.length >= url.length ? again : url;
+        if (!grew) break;
+      }
       files.push(new File([await (await fetch(url)).blob()], `slide_${i + 1}.jpg`, { type: "image/jpeg" }));
     }
     return files;
