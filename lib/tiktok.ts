@@ -87,7 +87,7 @@ export async function disconnect(userId: string) {
 }
 
 /** Manda as fotos para a caixa de entrada do TikTok como rascunho (o usuário publica pelo app). */
-export async function sendPhotos(userId: string, urls: string[], title: string, description: string): Promise<"ok" | "reconnect"> {
+export async function sendPhotos(userId: string, urls: string[], title: string, description: string): Promise<{ publishId: string } | "reconnect"> {
   const tk = await access(userId);
   if (!tk) return "reconnect";
   const r = await fetch(`${API}/post/publish/content/init/`, {
@@ -106,5 +106,21 @@ export async function sendPhotos(userId: string, urls: string[], title: string, 
     console.error("[tiktok] envio falhou:", r.status, JSON.stringify(data.error));
     throw new Error(data.error?.message || "O TikTok recusou o envio");
   }
-  return "ok";
+  return { publishId: data.data.publish_id };
+}
+
+/** O TikTok baixa e processa as fotos depois do init; só aqui dá para saber se o rascunho chegou. */
+export async function publishStatus(userId: string, publishId: string): Promise<{ status: string; reason?: string } | "reconnect"> {
+  const tk = await access(userId);
+  if (!tk) return "reconnect";
+  const r = await fetch(`${API}/post/publish/status/fetch/`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${tk}`, "Content-Type": "application/json; charset=UTF-8" },
+    body: JSON.stringify({ publish_id: publishId }),
+  });
+  const data = await r.json().catch(() => ({}));
+  if (r.status === 401 || data.error?.code === "access_token_invalid") return "reconnect";
+  if (!r.ok || data.error?.code !== "ok") throw new Error(data.error?.message || "Não consegui consultar o TikTok");
+  console.log("[tiktok] status", publishId, data.data.status, data.data.fail_reason ?? "");
+  return { status: data.data.status, reason: data.data.fail_reason };
 }

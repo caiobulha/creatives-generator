@@ -2,7 +2,7 @@ import { getUser } from "@/lib/auth";
 import { ownCarousel } from "@/lib/quota";
 import type { Spec } from "@/lib/schema";
 import { store } from "@/lib/server";
-import { APP_URL, sendPhotos } from "@/lib/tiktok";
+import { APP_URL, publishStatus, sendPhotos } from "@/lib/tiktok";
 
 export const maxDuration = 60;
 
@@ -25,7 +25,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       if (!blob.startsWith("https://")) throw new Error("Armazenamento de imagens indisponível");
       return Response.json({ url: `${APP_URL}/m${new URL(blob).pathname}` }); // /m/* é reescrito para o Blob (next.config.ts)
     }
-    const { urls } = await req.json();
+    const { urls, publishId } = await req.json();
+    if (publishId) {
+      if (typeof publishId !== "string") throw new Error("Envio inválido");
+      return Response.json({ result: await publishStatus(user.id, publishId) });
+    }
     const prefix = `${APP_URL}/m/tiktok/${id}/`;
     if (!Array.isArray(urls) || !urls.length || urls.length > 35 || !urls.every((u) => typeof u === "string" && u.startsWith(prefix)))
       throw new Error("Slides inválidos");

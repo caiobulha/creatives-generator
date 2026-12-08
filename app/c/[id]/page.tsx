@@ -150,8 +150,22 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
       const d = await r.json();
       if (!r.ok) throw new Error(d.error);
       if (d.result === "reconnect") { location.href = connectUrl; return; }
+      // o TikTok ainda baixa e processa as fotos: espera o veredito antes de dizer que deu certo
+      const publishId = d.result.publishId;
+      for (let i = 0; i < 30; i++) {
+        await new Promise((ok) => setTimeout(ok, 3000));
+        const s = await fetch(`/api/carousels/${id}/tiktok`, { method: "POST", body: JSON.stringify({ publishId }) }).then((r) => r.json());
+        const res = s.result;
+        if (!res || res === "reconnect") throw new Error(s.error || "conecte o TikTok de novo");
+        if (res.status === "FAILED") throw new Error(`o TikTok não aceitou as fotos (${res.reason || "sem motivo"})`);
+        if (res.status === "SEND_TO_USER_INBOX" || res.status === "PUBLISH_COMPLETE") {
+          setMsg("");
+          toast(`Chegou no TikTok de ${st.account.name || "você"}! Abra o app: o rascunho está nas notificações da caixa de entrada.`);
+          return;
+        }
+      }
       setMsg("");
-      toast(`Enviado para ${st.account.name || "o seu TikTok"}! Abra o TikTok: o rascunho chega na caixa de entrada.`);
+      toast("O TikTok ainda está processando. Confira a caixa de entrada do app em alguns minutos.");
     } catch (e) {
       setMsg("");
       toast(`Não consegui enviar para o TikTok: ${(e as Error).message || "tente de novo"}`, "error");
@@ -298,7 +312,7 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
   return (
     <main>
       {msg === "Preparando as imagens…" && <Loading messages={["Montando os slides…", "Preparando as imagens…", "Quase lá…"]} />}
-      {msg === "Enviando para o TikTok…" && <Loading messages={["Montando os slides…", "Enviando para o TikTok…", "Quase lá…"]} />}
+      {msg === "Enviando para o TikTok…" && <Loading messages={["Montando os slides…", "Enviando para o TikTok…", "Esperando o TikTok processar as fotos…"]} />}
       <Link href="/app" className="small">← Meus carrosséis</Link>
       <h1>{product.title}</h1>
       <p className="muted">Toque num texto para editar. Toque numa foto para trocar. Use ＋ para duplicar um slide e 🗑 para excluir.</p>
