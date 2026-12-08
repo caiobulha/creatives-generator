@@ -6,6 +6,7 @@ import { LAYOUTS, type LayoutId } from "@/lib/layouts";
 import { PLANS } from "@/lib/plans";
 import { STYLES, STYLE_PREVIEW, type StyleId } from "@/lib/styles";
 import Loading from "./Loading";
+import { toast } from "./Toaster";
 
 const cheapest = Math.min(...Object.values(PLANS).filter((p) => p.price).map((p) => p.price / p.quota));
 
@@ -24,8 +25,6 @@ export default function NewCarousel({ left }: { left: number }) {
   const [angle, setAngle] = useState("");
   const [why, setWhy] = useState(false);
   const [busy, setBusy] = useState<"" | "reading" | "writing">("");
-  const [error, setError] = useState<{ text: string; upgrade?: boolean } | null>(null);
-  const [sent, setSent] = useState(false);
 
   if (left <= 0) return (
     <div className="card upsell">
@@ -36,10 +35,9 @@ export default function NewCarousel({ left }: { left: number }) {
   );
 
   async function post(path: string, body: object) {
-    setError(null);
     const r = await fetch(path, { method: "POST", body: JSON.stringify(body) });
     const data = await r.json();
-    if (!r.ok) setError({ text: data.error, upgrade: data.upgrade });
+    if (!r.ok) toast(data.error ?? "Algo deu errado. Tente de novo.", "error", data.upgrade ? { href: "/precos", label: "Ver planos" } : undefined);
     return r.ok ? data : null;
   }
 
@@ -58,7 +56,7 @@ export default function NewCarousel({ left }: { left: number }) {
     if (!data) return;
     // a IA escreve em segundo plano: o carrossel aparece na lista como "escrevendo" e o formulário fica livre
     setRec(null); setLink(""); setAngle(""); setWhy(false);
-    setSent(true);
+    toast("Carrossel na fila! Ele aparece em \"Meus carrosséis\" e fica pronto em uns 30 segundos. Já pode colar outro link.");
     router.refresh();
   }
 
@@ -71,7 +69,7 @@ export default function NewCarousel({ left }: { left: number }) {
         <label htmlFor="link"><strong>Cole o link do produto do TikTok Shop</strong></label>
         <p className="muted small">No app: abra o produto → Compartilhar → Copiar link.</p>
         <div className="row">
-          <input id="link" className="field" value={link} onChange={(e) => { setLink(e.target.value); setRec(null); setSent(false); }}
+          <input id="link" className="field" value={link} onChange={(e) => { setLink(e.target.value); setRec(null); }}
             placeholder="https://vt.tiktok.com/..." inputMode="url" autoComplete="off" required disabled={!!busy} />
           {!rec && <button className="btn primary" disabled={!!busy}>{busy === "reading" ? "Lendo o produto…" : "Continuar"}</button>}
         </div>
@@ -125,8 +123,6 @@ export default function NewCarousel({ left }: { left: number }) {
           <button className="btn primary lg" onClick={generate} disabled={!!busy}>{busy === "writing" ? "Enviando…" : "Gerar carrossel"}</button>
         </>
       )}
-      {sent && <p className="ok small" role="status">Carrossel na fila! Ele aparece em "Meus carrosséis" abaixo e fica pronto em uns 30 segundos. Já pode colar outro link.</p>}
-      {error && <p className="error small" role="alert">{error.text}{error.upgrade && <> · <Link href="/precos">ver planos</Link></>}</p>}
     </div>
   );
 }

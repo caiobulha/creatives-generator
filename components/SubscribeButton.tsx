@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import type { PlanId } from "@/lib/plans";
+import { toast } from "./Toaster";
 
 // shortcut: sem gateway de pagamento ainda; registra o pedido e a liberação é manual (Pix). Trocar por checkout quando houver.
 export default function SubscribeButton({ plan, primary }: { plan: PlanId; primary?: boolean }) {
@@ -12,6 +13,8 @@ export default function SubscribeButton({ plan, primary }: { plan: PlanId; prima
         setState("busy");
         const r = await fetch("/api/plan", { method: "POST", body: JSON.stringify({ plan }) });
         setState(r.ok ? "done" : "error");
+        if (r.ok) toast("Pedido recebido! Vamos te mandar o pagamento por e-mail.");
+        else toast("Não consegui registrar o pedido. Tente de novo.", "error");
       }}>
       {state === "error" ? "Tente de novo" : "Assinar"}
     </button>

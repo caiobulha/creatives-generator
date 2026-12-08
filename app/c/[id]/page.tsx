@@ -2,6 +2,7 @@
 import { toJpeg } from "html-to-image";
 import Link from "next/link";
 import Loading from "@/components/Loading";
+import { toast } from "@/components/Toaster";
 import { use, useCallback, useEffect, useRef, useState } from "react";
 import { keys, promptFor, type Images, type Row, type Spec } from "@/lib/schema";
 import { STYLES, type StyleId } from "@/lib/styles";
@@ -23,11 +24,6 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
   const save = (body: unknown) => { saving.current = saving.current.then(() => fetch(`/api/carousels/${id}`, { method: "PATCH", body: JSON.stringify(body) })).then(() => {}, () => {}); };
 
   useEffect(() => {
-    const t = new URLSearchParams(location.search).get("tiktok");
-    if (t) setMsg({ conectado: "TikTok conectado. Toque em Enviar para o TikTok.", cancelado: "Conexão com o TikTok cancelada.", erro: "Não consegui conectar o TikTok. Tente de novo." }[t] ?? "");
-  }, []);
-
-  useEffect(() => {
     let t: ReturnType<typeof setTimeout>;
     const load = () => fetch(`/api/carousels/${id}`).then((r) => {
       if (r.status === 401) location.href = `/entrar?next=/c/${id}`;
@@ -35,7 +31,7 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
       else r.json().then((row: Row) => {
         if (row.status === "gerando") { setMsg("A IA ainda está escrevendo este carrossel…"); t = setTimeout(load, 3000); }
         else if (row.status === "erro") setMsg(`Não deu certo: ${row.error ?? "erro"}. Volte e tente de novo; não gastou seu carrossel.`);
-        else { setMsg((m) => (m.startsWith("A IA ainda") ? "" : m)); setRow(row); }
+        else { setMsg(""); setRow(row); }
       });
     });
     load();
@@ -65,7 +61,7 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
       else delete images[key]; // voltou para a foto original do produto
       return { ...row, images };
     });
-    else setMsg(data.error ?? "Não consegui gerar a imagem. Toque nela para tentar de novo.");
+    else toast(data.error ?? "Não consegui gerar a imagem. Toque nela para tentar de novo.", "error");
     setBusy((b) => ({ ...b, [key]: false }));
   }, [id]);
 
@@ -154,9 +150,11 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
       const d = await r.json();
       if (!r.ok) throw new Error(d.error);
       if (d.result === "reconnect") { location.href = connectUrl; return; }
-      setMsg(`Enviado para ${st.account.name || "o seu TikTok"}! Abra o TikTok: o rascunho chega na caixa de entrada.`);
+      setMsg("");
+      toast(`Enviado para ${st.account.name || "o seu TikTok"}! Abra o TikTok: o rascunho chega na caixa de entrada.`);
     } catch (e) {
-      setMsg(`Não consegui enviar: ${(e as Error).message || "tente de novo"}`);
+      setMsg("");
+      toast(`Não consegui enviar para o TikTok: ${(e as Error).message || "tente de novo"}`, "error");
     }
   }
 
@@ -307,7 +305,7 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
       <div className="bar">
         <button className="btn primary" onClick={download} disabled={pending}>Baixar para as Fotos</button>
         <button className="btn" onClick={sendTikTok} disabled={pending}>Enviar para o TikTok</button>
-        <span className="muted" role="status">{pending ? "Gerando imagens…" : msg}</span>
+        <span className="muted" role="status">{pending ? "Gerando imagens…" : ""}</span>
       </div>
 
       {layout !== "notas" && <div className="styles" role="radiogroup" aria-label="Estilo do carrossel">
@@ -330,7 +328,7 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
             setHooksBusy(true);
             const r = await fetch(`/api/carousels/${id}/hooks`, { method: "POST" });
             const data = await r.json();
-            if (r.ok) setRow((x) => x && { ...x, spec: data.spec }); else alert(data.error ?? "Não consegui gerar ganchos agora.");
+            if (r.ok) setRow((x) => x && { ...x, spec: data.spec }); else toast(data.error ?? "Não consegui gerar ganchos agora.", "error");
             setHooksBusy(false);
           }}>✨ Gerar outros ganchos</button>
       </div>
@@ -355,7 +353,7 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
       {sel && <ImagePanel key={sel} spec={spec} k={sel} busy={!!busy[sel]} onGenerate={() => image(sel)} onUpload={(f) => image(sel, f)} onOriginal={() => image(sel, "original")} onClose={() => setSel(null)} />}
 
       <div className="panel">
-        <CaptionBox spec={spec} onCopied={() => setMsg("Legenda copiada")}
+        <CaptionBox spec={spec} onCopied={() => toast("Legenda e hashtags copiadas")}
           onSave={(caption, hashtags) => edit((s) => { s.caption = caption; s.hashtags = hashtags; })} />
       </div>
     </main>

@@ -367,3 +367,13 @@ select { font: inherit; border: 1px solid var(--line); border-radius: 8px; paddi
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spin { animation-duration: 3s; } }
 .thumb.gerando .small, .thumb.erro .small { -webkit-line-clamp: 4; }
+/* avisos (components/Toaster.tsx) */
+.toasts { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 1100; display: grid; gap: 10px; width: min(460px, calc(100vw - 32px)); pointer-events: none; }
+.toast { pointer-events: auto; display: flex; align-items: flex-start; gap: 12px; padding: 14px 14px 14px 16px; border-radius: 14px; background: #fff; box-shadow: 0 14px 40px rgba(26, 29, 36, .22); border: 2px solid; font-weight: 600; font-size: 15px; line-height: 1.35; animation: toast-in .25s ease-out; }
+.toast.ok { border-color: #12b76a; } .toast.error { border-color: #d92d20; }
+.toast-icon { flex: 0 0 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 800; }
+.toast.ok .toast-icon { background: #12b76a; } .toast.error .toast-icon { background: #d92d20; }
+.toast-text { flex: 1; padding-top: 3px; color: var(--ink); } .toast-text a { color: var(--orange); }
+.toast-close { border: 0; background: none; font-size: 22px; line-height: 1; cursor: pointer; color: var(--muted); padding: 2px 4px; }
+@keyframes toast-in { from { opacity: 0; transform: translateY(-12px); } }
+@media (prefers-reduced-motion: reduce) { .toast { animation: none; } }

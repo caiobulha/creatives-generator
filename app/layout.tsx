@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Anton, Caveat, DM_Serif_Display, Inter, Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
 import Header from "@/components/Header";
+import Toaster from "@/components/Toaster";
 import "./globals.css";
 
 const ui = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-ui" });
@@ -23,6 +24,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="pt-BR" className={`${ui.variable} ${slide.variable} ${serif.variable} ${hand.variable} ${editorial.variable} ${condensed.variable}`}>
       <body>
         <Header />
+        <Toaster />
         {children}
         <footer className="foot"><a href="/termos">Termos de uso</a> · <a href="/privacidade">Privacidade</a></footer>
       </body>

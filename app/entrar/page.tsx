@@ -1,6 +1,7 @@
 "use client";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
+import { toast } from "@/components/Toaster";
 
 function Login() {
   const router = useRouter();
@@ -10,15 +11,13 @@ function Login() {
   const [code, setCode] = useState("");
   const [step, setStep] = useState<"email" | "code">("email");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
 
   async function post(path: string, body: object) {
     setBusy(true);
-    setError("");
     const r = await fetch(path, { method: "POST", body: JSON.stringify(body) });
     const data = await r.json();
     setBusy(false);
-    if (!r.ok) setError(data.error);
+    if (!r.ok) toast(data.error, "error");
     return r.ok;
   }
 
@@ -28,7 +27,7 @@ function Login() {
       <p className="muted">
         {step === "email" ? "Sem senha: mandamos um código para o seu e-mail. Conta nova ganha 3 carrosséis grátis." : (
           <>Digite o código de 6 dígitos que enviamos para <strong>{email}</strong> ·{" "}
-            <button type="button" className="link quiet" onClick={() => { setStep("email"); setCode(""); setError(""); }}>trocar e-mail</button></>
+            <button type="button" className="link quiet" onClick={() => { setStep("email"); setCode(""); }}>trocar e-mail</button></>
         )}
       </p>
       {step === "email" ? (
@@ -45,7 +44,6 @@ function Login() {
           <button className="btn primary" disabled={busy || code.length !== 6}>{busy ? "Entrando…" : "Entrar"}</button>
         </form>
       )}
-      {error && <p className="error" role="alert">{error}</p>}
     </main>
   );
 }
