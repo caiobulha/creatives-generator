@@ -323,6 +323,7 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
       {msg === "Enviando para o TikTok…" && <Loading messages={["Montando os slides…", "Enviando para o TikTok…", "Esperando o TikTok processar as fotos…"]} />}
       <Link href="/app" className="small">← Meus carrosséis</Link>
       <h1>{product.title}</h1>
+      {product.link && <p><a href={product.link} target="_blank" rel="noopener noreferrer">Abrir produto no TikTok Shop ↗</a></p>}
       <p className="muted">Toque num texto para editar. Toque numa foto para trocar. Use ＋ para duplicar um slide e 🗑 para excluir.</p>
       <div className="bar">
         <button className="btn primary" onClick={download} disabled={pending}>Baixar para as Fotos</button>

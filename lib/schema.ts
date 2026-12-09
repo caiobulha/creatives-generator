@@ -19,7 +19,7 @@ export const Carousel = z.object({
 export type Spec = z.infer<typeof Carousel>;
 // No app cada foto ganha a URL da imagem; "cover" e "s{slide}q{quad}" são as chaves
 export type Images = Record<string, string>;
-export type Product = { title: string; image: string };
+export type Product = { title: string; image: string; link?: string }; // link: só nos carrosséis criados a partir de 09/12
 // spec é nulo enquanto status = "gerando" (a IA escreve em segundo plano)
 export type Row = { id: string; product: Product; spec: Spec; images: Images; style: string; layout: string; status: "gerando" | "pronto" | "erro"; error: string | null };
 

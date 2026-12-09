@@ -20,6 +20,7 @@ export async function POST(req: Request) {
     const layout = isLayout(l) ? l : "mosaico";
     const style = isStyle(st) ? st : "tiktok"; // escolhido pelo usuário (a IA só recomenda)
     const product = await readProduct(String(link ?? ""));
+    product.link = String(link).trim(); // já validado como link do TikTok Shop; o afiliado precisa dele para marcar o produto
     const photo = await fetch(product.image).catch(() => null);
     if (!photo?.ok) throw new Error("Não consegui baixar a foto do produto. Tente de novo");
     // copia a foto: o link do TikTok expira e não libera CORS para exportar o slide
