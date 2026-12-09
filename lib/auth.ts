@@ -1,6 +1,6 @@
 import "server-only";
 import { createHash, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { isPlan, type PlanId } from "./plans";
 import { sql } from "./server";
@@ -63,13 +63,24 @@ export async function verifyCode(email: string, code: string) {
 
 export async function getUser(): Promise<User | null> {
   const token = (await cookies()).get(COOKIE)?.value;
-  if (!token) return null;
+  if (!token) {
+    // shortcut: diagnóstico do "deslogou sozinho"; loga todo visitante anônimo, tirar quando abrir ao público
+    console.warn("[auth] sem cookie de login:", (await headers()).get("user-agent"));
+    return null;
+  }
   const [u] = await sql`
-    select u.id, u.email, u.plan, u.plan_since, u.wants_plan from sessions s join users u on u.id = s.user_id
+    select u.id, u.email, u.plan, u.plan_since, u.wants_plan, s.expires_at < now() + interval '29 days' as renew
+    from sessions s join users u on u.id = s.user_id
     where s.token_hash = ${hash(token)} and s.expires_at > now()`;
-  if (!u) return null;
+  if (!u) {
+    console.warn("[auth] cookie veio, mas a sessão não existe ou venceu");
+    return null;
+  }
+  // sessão deslizante: quem usa não é deslogado; no máximo uma escrita por dia
+  if (u.renew) await sql`update sessions set expires_at = now() + interval '30 days' where token_hash = ${hash(token)}`;
+  const { renew: _, ...rest } = u;
   const admins = (process.env.ADMIN_EMAILS ?? "").split(",").map(normEmail).filter(Boolean);
-  return { ...(u as Omit<User, "admin">), plan: isPlan(u.plan) ? u.plan : "free", admin: admins.includes(u.email) };
+  return { ...(rest as Omit<User, "admin">), plan: isPlan(u.plan) ? u.plan : "free", admin: admins.includes(u.email) };
 }
 
 /** Para páginas: manda para o login se não houver sessão. */
