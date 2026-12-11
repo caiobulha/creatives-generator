@@ -24,7 +24,7 @@ export default function Toaster() {
     const add = (t: Omit<Toast, "id">) => {
       const id = Date.now() + Math.random();
       setList((l) => [...l.slice(-2), { ...t, id }]);
-      setTimeout(() => close(id), t.kind === "error" ? 10000 : 6000); // erro fica mais tempo para dar tempo de ler
+      setTimeout(() => close(id), t.kind === "error" ? 20000 : 12000); // tempo de ler com calma; erro fica mais; o × fecha antes
     };
     const on = (e: Event) => add((e as CustomEvent).detail);
     window.addEventListener("toast", on);
