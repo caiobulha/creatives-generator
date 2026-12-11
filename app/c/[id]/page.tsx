@@ -259,7 +259,7 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
   // cls: tip | title | hook (cada estilo desenha de um jeito); rot só é usado no estilo Feminino
   const text = (value: string, onSave: (v: string) => void, top: number, left: number, size: number, width: number, cls: string, rot = "0deg") => (
     <div className={`txt ${cls}`} contentEditable suppressContentEditableWarning spellCheck={false}
-      style={{ top, left, maxWidth: width, ["--fs" as string]: `${size}px`, ["--rot" as string]: rot, ["--stroke" as string]: `${2 * Math.max(3, Math.floor(size / 12))}px` }}
+      style={{ top, left, maxWidth: width, ["--fs" as string]: `${size}px`, ["--chars" as string]: value.length, ["--rot" as string]: rot, ["--stroke" as string]: `${2 * Math.max(3, Math.floor(size / 12))}px` }}
       onBlur={(e) => { const v = e.currentTarget.innerText.trim(); if (v !== value) onSave(v); }}>
       {value}
     </div>
@@ -289,6 +289,7 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
   };
   const last = spec.slides.length; // índice (na tira) do slide de fechamento
   const layout = row.layout;
+  const viral = row.style === "viral";
 
   // um slide por layout; i = posição na tira (0 = capa), si = índice em spec.slides
   function body(s: Spec["slides"][number] | null, i: number) {
@@ -322,7 +323,7 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
       </div>
     );
     if (s === null) return <>{tile("cover", 0, 0, W, H)}{text(spec.cover.hook, (v) => edit((x) => { x.cover.hook = v; }), H * 0.62, W / 2, 76, W - 120, "hook")}</>;
-    if (i === last || s.quads.length === 1 && layout !== "lista") return <>{tile(`s${si}q0`, 0, 0, W, H)}{text(s.title, setTitle(si), H * 0.62, W / 2, 76, W - 120, "hook")}</>;
+    if (i === last || s.quads.length === 1 && layout !== "lista") return <>{tile(`s${si}q0`, 0, 0, W, H)}{text(s.title, setTitle(si), H * 0.62, W / 2, 76, W - 120, i === last ? "hook end" : "hook")}</>;
     if (layout === "lista") return (
       <>
         {tile(`s${si}q0`, 0, 0, W, H)}
@@ -352,11 +353,12 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
             <div key={qi}>
               {tile(`s${si}q${qi}`, x, y)}
               {/* dicas de cima acima do título; as de baixo no rodapé */}
-              {tipWhy(q, si, qi, y + (qi < 2 ? QH - 170 : QH - 110), x + QW / 2, 46, QW - 50, y + (qi < 2 ? QH - 115 : QH - 40))}
+              {/* Viral: como nos prints, a dica de cima fica a ~65px da emenda e a de baixo a ~80px do rodapé */}
+              {tipWhy(q, si, qi, y + (qi < 2 ? QH - 170 : QH - 110), x + QW / 2, 46, QW - 50, y + (viral ? (qi < 2 ? QH - 65 : QH - 80) : (qi < 2 ? QH - 115 : QH - 40)))}
             </div>
           );
         })}
-        {text(s.title, setTitle(si), H / 2 + 10, W / 2, 68, W - 80, "title")}
+        {text(s.title, setTitle(si), viral ? H / 2 : H / 2 + 10, W / 2, 68, W - 80, "title")}
       </>
     );
   }

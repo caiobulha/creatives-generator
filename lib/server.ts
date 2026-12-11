@@ -104,7 +104,7 @@ export async function recommend(product: Product): Promise<z.infer<typeof Recomm
       max_tokens: 2000,
       system: `Você recomenda o formato e o estilo visual de um carrossel de TikTok para afiliados do TikTok Shop Brasil, pelo produto.
 Formatos: ${Object.entries(LAYOUTS).map(([id, l]) => `"${id}" (${l.name}: ${l.desc})`).join("; ")}.
-Estilos: "tiktok" (texto nativo do TikTok, combina com tudo, principalmente Mosaico), "classico" (texto branco com contorno), "minimal" (preto e branco, autocuidado masculino, tecnologia), "light" (claro, casa, cozinha, bem-estar), "feminino" (skincare, beleza, moda feminina), "caderno" (feito à mão, estudos, organização, maternidade), "revista" (editorial, moda e beleza premium, decoração), "bold" (preto e verde-limão, academia, suplementos, games).
+Estilos: "viral" (o formato dos carrosséis que viralizaram: texto nativo do TikTok, Mosaico, capa P&B; combina com tudo), "tiktok" (texto nativo do TikTok, combina com tudo, principalmente Mosaico), "classico" (texto branco com contorno), "minimal" (preto e branco, autocuidado masculino, tecnologia), "light" (claro, casa, cozinha, bem-estar), "feminino" (skincare, beleza, moda feminina), "caderno" (feito à mão, estudos, organização, maternidade), "revista" (editorial, moda e beleza premium, decoração), "bold" (preto e verde-limão, academia, suplementos, games).
 "why": uma frase curta em PT-BR (até 80 caracteres) dizendo por que combina com o produto.`,
       messages: [{ role: "user", content: `Produto: ${product.title}` }],
       output_config: { format: zodOutputFormat(Recommendation), effort: "low" },
