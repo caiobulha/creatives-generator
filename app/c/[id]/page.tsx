@@ -9,6 +9,11 @@ import { STYLES, type StyleId } from "@/lib/styles";
 
 const MAX_SLIDES = 20; // mesmo limite do servidor
 const QW = 540, QH = 720, W = 1080, H = 1440;
+// quadros que deveriam ter foto gerada e ainda não têm (produto ganha cena a partir da foto oficial; Notas não gera)
+const missing = (row: Row) => keys(row.spec).filter((k) => {
+  const p = promptFor(row.spec, k);
+  return !row.images[k] && p.prompt && p.kind !== "text";
+});
 const ROT = ["-2.5deg", "2deg", "1.5deg", "-2deg"]; // inclinação das dicas no estilo Feminino, para parecer colado à mão
 
 export default function Editor({ params }: { params: Promise<{ id: string }> }) {
@@ -38,7 +43,7 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
     return () => clearTimeout(t);
   }, [id]);
 
-  const image = useCallback(async (key: string, body?: File | "original") => {
+  const image = useCallback(async (key: string, body?: File | "original", quiet = false) => {
     setBusy((b) => ({ ...b, [key]: true }));
     const init: RequestInit = { method: "POST" };
     if (body instanceof File) {
@@ -47,12 +52,13 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
       form.set("file", body);
       init.body = form;
     } else init.body = JSON.stringify(body === "original" ? { key, original: true } : { key });
-    // uma falha (timeout, rede) não pode travar a fila: tenta de novo 1x e segue
+    // falha passageira (rede, timeout, gerador ocupado): tenta 3x, esperando 4 s e depois 8 s
     let r: Response | null = null, data: { url?: string | null; error?: string } = {};
-    for (let attempt = 0; attempt < 2 && !r?.ok; attempt++) {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      if (attempt) await new Promise((ok) => setTimeout(ok, attempt * 4000));
       r = await fetch(`/api/carousels/${id}/image`, init).catch(() => null);
       data = r ? await r.json().catch(() => ({ error: "A imagem demorou demais. Toque nela para tentar de novo." })) : { error: "Sem conexão. Toque na imagem para tentar de novo." };
-      if (body instanceof File) break; // upload não repete
+      if (r?.ok || body instanceof File || (r && r.status < 500)) break; // upload e erro definitivo não repetem
     }
     if (r?.ok) setRow((row) => {
       if (!row) return row;
@@ -61,8 +67,9 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
       else delete images[key]; // voltou para a foto original do produto
       return { ...row, images };
     });
-    else toast(data.error ?? "Não consegui gerar a imagem. Toque nela para tentar de novo.", "error");
+    else if (!quiet) toast(data.error ?? "Não consegui gerar a imagem. Toque nela para tentar de novo.", "error");
     setBusy((b) => ({ ...b, [key]: false }));
+    return !!r?.ok;
   }, [id]);
 
   // primeira visita: gera as imagens que faltam, 2 por vez (o fal.ai devolve 429 com muitas em paralelo)
@@ -70,13 +77,22 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
   useEffect(() => {
     if (!row || started.current) return;
     started.current = true;
-    const todo = keys(row.spec).filter((k) => {
-      const p = promptFor(row.spec, k);
-      return !row.images[k] && p.prompt && p.kind !== "text"; // produto ganha cena a partir da foto oficial; Notas não gera
+    const todo = missing(row);
+    let failed = 0;
+    const worker = async () => { for (let k; (k = todo.shift()); ) if (!(await image(k, undefined, true))) failed++; };
+    Promise.all([worker(), worker()]).then(() => {
+      if (failed) toast(`${failed === 1 ? "1 imagem não foi gerada" : `${failed} imagens não foram geradas`}. Toque no quadro vazio para tentar de novo; ao baixar ou enviar eu tento de novo sozinho.`, "error");
     });
-    const worker = async () => { for (let k; (k = todo.shift()); ) await image(k); };
-    worker(); worker();
   }, [row, image]);
+
+  // antes de baixar ou enviar: gera o que faltou; se ainda faltar, não sai slide sem foto
+  async function ensureImages() {
+    if (!row) return false;
+    let failed = 0;
+    for (const k of missing(row)) if (!(await image(k, undefined, true))) failed++;
+    if (failed) toast(`${failed === 1 ? "1 imagem ainda não foi gerada" : `${failed} imagens ainda não foram geradas`}. Toque no quadro vazio para tentar de novo antes de baixar ou enviar.`, "error");
+    return !failed;
+  }
 
   if (!row) return <main><Link href="/app" className="small">← Meus carrosséis</Link><p className="muted" role="status">{msg || "Carregando…"}</p></main>;
   const { spec, product, images } = row;
@@ -143,6 +159,7 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
     const connectUrl = `/api/tiktok/connect?next=/c/${id}`;
     const st = await fetch("/api/tiktok").then((r) => r.json()).catch(() => ({}));
     if (!st.account) { location.href = connectUrl; return; }
+    if (!(await ensureImages())) return;
     setMsg("Enviando para o TikTok…");
     try {
       const urls: string[] = [];
@@ -168,12 +185,12 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
         if (res.status === "FAILED") throw new Error(`o TikTok não aceitou as fotos (${res.reason || "sem motivo"})`);
         if (res.status === "SEND_TO_USER_INBOX" || res.status === "PUBLISH_COMPLETE") {
           setMsg("");
-          toast(`Chegou no TikTok de ${st.account.name || "você"}! Abra o app: o rascunho está nas notificações da caixa de entrada.`);
+          toast(`Chegou no TikTok de ${st.account.name || "você"}! Para abrir o rascunho: no app do TikTok, toque em Mensagens → Notificações do sistema → "Seu conteúdo está pronto para edição".`);
           return;
         }
       }
       setMsg("");
-      toast("O TikTok ainda está processando. Confira a caixa de entrada do app em alguns minutos.");
+      toast("O TikTok ainda está processando. Em alguns minutos, confira no app do TikTok: Mensagens → Notificações do sistema.");
     } catch (e) {
       setMsg("");
       toast(`Não consegui enviar para o TikTok: ${(e as Error).message || "tente de novo"}`, "error");
@@ -181,6 +198,7 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
   }
 
   async function download() {
+    if (!(await ensureImages())) return;
     setMsg("Preparando as imagens…");
     const files = await render();
     // celular: a folha de compartilhar tem "Salvar imagens", que manda direto para as Fotos, na ordem

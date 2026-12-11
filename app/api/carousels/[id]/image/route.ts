@@ -16,6 +16,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const row = await ownCarousel(user, (await params).id);
   if (!row) return Response.json({ error: "não encontrado" }, { status: 404 });
   const id = row.id as string;
+  let counted = false; // a troca já foi descontada do limite
   try {
     let key: string, url: string;
     if (req.headers.get("content-type")?.startsWith("multipart/")) {
@@ -39,8 +40,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       if (p.kind === "text" || !p.prompt) throw new Error("Este quadrante não tem foto gerada");
       // reserva antes de gastar: trocar uma imagem que já existe conta no limite (atômico contra cliques em paralelo)
       const ok = await sql`update carousels set regens = regens + (case when jsonb_exists(images, ${key}) then 1 else 0 end)
-        where id = ${id} and (not jsonb_exists(images, ${key}) or regens < ${MAX_REGENS}) returning id`;
+        where id = ${id} and (not jsonb_exists(images, ${key}) or regens < ${MAX_REGENS}) returning jsonb_exists(images, ${key}) as counted`;
       if (!ok.length) throw new Error(`Limite de ${MAX_REGENS} trocas de imagem por carrossel`);
+      counted = ok[0].counted;
       // produto: cena nova gerada a partir da foto oficial (referência), para não destoar das outras fotos
       url = p.kind === "product"
         ? await store("produto-cena.jpg", await generate(p.prompt, "object", (row.product as { image: string }).image))
@@ -50,6 +52,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     await sql`update carousels set images = jsonb_set(images, ${[key]}, to_jsonb(${url}::text)) where id = ${id}`;
     return Response.json({ key, url });
   } catch (e) {
-    return Response.json({ error: (e as Error).message }, { status: 400 });
+    const msg = (e as Error).message;
+    console.error("[imagem] falhou:", id, msg);
+    if (counted) await sql`update carousels set regens = regens - 1 where id = ${id}`; // falhou: não gasta a troca
+    // fal.ai fora do ar, fila cheia (429) ou demora: o editor tenta de novo sozinho
+    const transient = /fal\.ai|abort|timeout|fetch failed/i.test(msg);
+    return Response.json({ error: transient ? "O gerador de imagens está ocupado" : msg }, { status: transient ? 503 : 400 });
   }
 }
