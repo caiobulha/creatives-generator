@@ -132,6 +132,29 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
     save({ style });
   }
 
+  // confere no JPEG pronto se cada foto saiu: onde ela deveria estar, mais da metade cinza do fundo vazio (#9aa0a6) = faltou
+  async function photosDrawn(url: string, node: HTMLElement, imgs: HTMLImageElement[]) {
+    const shown = imgs.filter((img) => img.naturalWidth); // foto que nem carregou na tela não tem como sair
+    if (!shown.length) return true;
+    const c = document.createElement("canvas");
+    c.width = W; c.height = H;
+    const ctx = c.getContext("2d", { willReadFrequently: true })!;
+    ctx.drawImage(await createImageBitmap(await (await fetch(url)).blob()), 0, 0);
+    const box = node.getBoundingClientRect(), sx = W / box.width, sy = H / box.height; // a miniatura na tela é escalada
+    return shown.every((img) => {
+      const r = img.getBoundingClientRect();
+      let gray = 0, n = 0;
+      for (let a = 1; a < 10; a++) for (let b = 1; b < 10; b++) {
+        const x = Math.floor((r.left - box.left + (r.width * a) / 10) * sx), y = Math.floor((r.top - box.top + (r.height * b) / 10) * sy);
+        if (x < 0 || y < 0 || x >= W || y >= H) continue;
+        const [R, G, B] = ctx.getImageData(x, y, 1, 1).data;
+        n++;
+        if (Math.abs(R - 154) + Math.abs(G - 160) + Math.abs(B - 166) < 18) gray++;
+      }
+      return !n || gray / n < 0.5;
+    });
+  }
+
   async function render() {
     const files: File[] = [];
     for (const [i, node] of slides.current.entries()) {
@@ -141,14 +164,12 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
         width: W, height: H, pixelRatio: 1, quality: 0.92, backgroundColor: "#ffffff",
         style: { transform: "none" }, // a miniatura é escalada; o arquivo sai em tamanho real
       };
-      // Safari (iPhone) costuma desenhar sem as fotos nas primeiras vezes: repete até o arquivo parar de crescer
-      let url = await toJpeg(node, opts);
-      for (let t = 0; t < 4; t++) {
-        const again = await toJpeg(node, opts);
-        const grew = again.length > url.length * 1.01;
-        url = again.length >= url.length ? again : url;
-        if (!grew) break;
-      }
+      const imgs = [...node.querySelectorAll("img")];
+      await Promise.all(imgs.map((img) => img.decode().catch(() => {}))); // fotos carregadas antes de fotografar o slide
+      // Safari (iPhone) às vezes desenha sem as fotos: repete até as fotos aparecerem de fato nos pixels
+      let url = "";
+      for (let t = 0; t < 6 && !(url && (await photosDrawn(url, node, imgs))); t++) url = await toJpeg(node, opts).catch(() => url); // falha da captura = mais uma tentativa
+      if (!url || !(await photosDrawn(url, node, imgs))) throw new Error(`o slide ${i + 1} saiu sem foto. Tente de novo`);
       files.push(new File([await (await fetch(url)).blob()], `slide_${i + 1}.jpg`, { type: "image/jpeg" }));
     }
     return files;
@@ -200,7 +221,12 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
   async function download() {
     if (!(await ensureImages())) return;
     setMsg("Preparando as imagens…");
-    const files = await render();
+    let files: File[];
+    try { files = await render(); } catch (e) {
+      setMsg("");
+      toast(`Não consegui montar as imagens: ${(e as Error).message}`, "error");
+      return;
+    }
     // celular: a folha de compartilhar tem "Salvar imagens", que manda direto para as Fotos, na ordem
     if (navigator.canShare?.({ files })) {
       try { await navigator.share({ files }); setMsg(""); } catch { setMsg(""); }
