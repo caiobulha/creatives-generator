@@ -88,7 +88,8 @@ h1 { font-size: 28px; line-height: 1.2; margin: 0 0 8px; }
 .t-tiktok .bignum, .t-minimal .bignum { --o: 11px; line-height: 1; }
 
 /* Viral: medido pixel a pixel nos carrosséis virais do usuário (@maxxed.supply.co, sono e cabelo), escala 1080px.
-   Mesma fonte e contorno redondo do Nativo, mas contorno mais fino, capa menor e mais baixa, dicas coladas na emenda */
+   Fonte TikTok Sans (a do app) com o contorno redondo do Nativo, mas contorno mais fino, capa menor e mais baixa, dicas coladas na emenda */
+.t-viral .txt, .t-viral .bignum { font-family: var(--font-tiktok), sans-serif; }
 .t-viral .txt { line-height: 1.06; --o: 4.5px; }
 .t-viral .txt.tip { font-size: 64px; } /* 60–70px nos prints */
 .t-viral .txt.title { font-size: min(94px, calc(2060px / var(--chars, 1))); --o: 6px; max-width: 1040px !important; } /* centrado na emenda; título longo diminui para caber em 1 linha, como "Hacks/benefícios do modelador" */
