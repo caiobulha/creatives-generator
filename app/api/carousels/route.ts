@@ -3,12 +3,13 @@ import { getUser } from "@/lib/auth";
 import { isLayout } from "@/lib/layouts";
 import { isStyle } from "@/lib/styles";
 import { usage } from "@/lib/quota";
-import { readProduct, sql, store, writeCarousel } from "@/lib/server";
+import { promptFor } from "@/lib/schema";
+import { generate, readProduct, sql, store, writeCarousel } from "@/lib/server";
 
 export const maxDuration = 120;
 
 // cola o link -> lê o produto -> o carrossel entra na lista como "gerando" e o Sonnet escreve em segundo plano.
-// As imagens são geradas depois, uma a uma, pela página do editor.
+// A capa sai junto (para a lista já ter miniatura); as outras imagens o editor gera, uma a uma.
 export async function POST(req: Request) {
   const user = await getUser();
   if (!user) return Response.json({ error: "Entre na sua conta" }, { status: 401 });
@@ -33,7 +34,17 @@ export async function POST(req: Request) {
       try {
         // a mesma foto vai para o Sonnet "ver" o produto (~R$ 0,01 a mais por carrossel)
         const spec = await writeCarousel(product, layout, { angle, why: why === true, photo: { data: bytes.toString("base64"), type } });
-        await sql`update carousels set spec = ${spec}, status = 'pronto' where id = ${row.id}`;
+        await sql`update carousels set spec = ${spec} where id = ${row.id}`;
+        const cover = promptFor(spec, "cover");
+        if (cover.prompt) {
+          try {
+            const url = await store("ia.jpg", await generate(cover.prompt, "cover"));
+            await sql`update carousels set images = jsonb_set(images, '{cover}', to_jsonb(${url}::text)) where id = ${row.id}`;
+          } catch (e) {
+            console.error("[capa] falhou, o editor tenta de novo:", (e as Error).message);
+          }
+        }
+        await sql`update carousels set status = 'pronto' where id = ${row.id}`;
       } catch (e) {
         console.error("[carrossel] falhou:", (e as Error).message);
         await sql`update carousels set status = 'erro', error = ${(e as Error).message} where id = ${row.id}`;
