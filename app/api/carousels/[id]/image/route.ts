@@ -45,7 +45,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       counted = ok[0].counted;
       // produto: cena nova gerada a partir da foto oficial (referência), para não destoar das outras fotos
       url = p.kind === "product"
-        ? await store("produto-cena.jpg", await generate(p.prompt, "object", (row.product as { image: string }).image))
+        ? await store("produto-cena.jpg", await generate(p.prompt, "product", (row.product as { image: string }).image))
         : await store("ia.jpg", await generate(p.prompt, p.kind));
     }
     // jsonb_set atômico: várias imagens chegam em paralelo

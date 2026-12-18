@@ -116,11 +116,13 @@ Estilos: "viral" (o formato dos carrosséis que viralizaram: texto nativo do Tik
 }
 
 const STYLE = {
-  // lifestyle bonito mas real (estilo Pinterest): testado contra a "foto de celular comum", que ficava sem graça
-  person: ", candid lifestyle photo shot on iPhone, soft natural window light, warm tones, attractive but real-looking person, clean cozy home, genuine expression, realistic skin texture, Pinterest style, no text, no watermark",
-  object: ", aesthetic lifestyle photo shot on iPhone, soft natural window light, warm cozy tones, clean styled home, tidy composition, inviting and desirable, Pinterest style, realistic, no people, no text, no watermark",
-  // capa: retrato aspiracional; o P&B é aplicado na montagem do slide
-  cover: ", black and white editorial portrait photo, attractive person, looking at the camera, film grain, soft window light, not a celebrity, no text, no watermark",
+  // close de um assunto só, com contraste: o quadrante é 1/4 da tela do celular, e a cena aberta "aconchegante" sumia (carrosséis fracos)
+  person: ", candid photo shot on iPhone, close-up, the subject fills the frame, striking natural light with contrast and soft shadows, attractive but real-looking person, realistic skin texture, simple uncluttered background, sharp focus, no text, no watermark",
+  object: ", close-up photo shot on iPhone, a single subject filling the frame, striking natural light with contrast, simple uncluttered background, sharp focus, realistic, no people, no text, no watermark",
+  // produto na mão de alguém que olha para ele: o olhar de quem está na foto puxa o olho para o produto
+  product: ", close-up lifestyle photo shot on iPhone, striking natural light with contrast, attractive but real-looking person, simple uncluttered background, sharp focus, no text, no watermark",
+  // capa: rosto atraente com olhar direto é o que mais prende o olho; o P&B é aplicado na montagem do slide
+  cover: ", black and white editorial portrait photo, close-up from the chest up, very attractive person, intense direct eye contact with the camera, dramatic side light with deep shadows, high contrast, film grain, not a celebrity, no text, no watermark",
 } as const;
 
 /** FLUX.2 no fal.ai. O filtro de segurança devolve imagem preta: nesse caso tenta 1x com roupa explícita. */

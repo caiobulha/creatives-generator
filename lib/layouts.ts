@@ -16,7 +16,7 @@ export const LAYOUTS = {
     rules: `- Depois da capa, 7 slides: 6 itens numerados (slides 1 a 6) e o fechamento (slide 7).
 - Cada item tem 1 único quadrante (foto inteira). "title" é a dica, 2 a 5 palavras, começando com maiúscula. "tip" é uma frase de 6 a 14 palavras explicando o porquê, em tom de amigo, sem alegação de saúde.
 - Ordene do mais fácil ao mais surpreendente. O produto é EXATAMENTE UM dos itens 3 a 5 (kind "product"), com o nome genérico no "title".
-- A capa promete a lista com o número certo (ex.: "6 coisas que mudaram meu sono").
+- A capa promete a lista com o número certo (ex.: "6 hábitos que te deixam com cara de cansado").
 - Slide 7: fechamento, 1 quadrante (foto inteira), título que manda tocar no carrinho do post NOMEANDO o produto pelo nome genérico, até 7 palavras (ex.: "A fita bucal tá no carrinho 🛒", "Toca no carrinho e leva a fita 🛒"); nunca uma frase vaga que não diga qual é o produto, "tip" "".`,
   },
   versus: {

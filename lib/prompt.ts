@@ -1,24 +1,28 @@
 import { LAYOUTS, type LayoutId } from "./layouts";
 
-// Regras do gancho da capa: usadas na escrita do carrossel e no botão "Gerar outros ganchos"
-export const HOOK_RULES = `- "hook": 4 a 10 palavras, PT-BR, falando com "você". O único trabalho do gancho é fazer a pessoa PRECISAR passar o slide: ela tem que pensar "qual?", "por quê?" ou "eu faço isso?", e a resposta só está nos próximos slides.
-- Todo gancho tem pelo menos 2 destes: (1) uma DOR ou consequência específica que o público sente na pele (acordar cansado, boca seca, olheira, cozinha bagunçada); (2) uma SURPRESA ou contradição ("não é o colchão", "mesmo dormindo 8h"); (3) uma INFORMAÇÃO ESCONDIDA que o carrossel entrega ("o erro", "o motivo", "o hábito").
+// Regras do gancho da capa: usadas na escrita do carrossel e no botão "Gerar outros ganchos".
+// Baseadas em estudos com milhares de testes A/B de manchete (Upworthy, Washington Post) e em pesquisa de viralidade; ver o commit que as introduziu
+export const HOOK_RULES = `- "hook": 4 a 9 palavras (cabe em 2 linhas), PT-BR, uma AFIRMAÇÃO falando com "você"/"seu". O único trabalho do gancho é parar o dedo e fazer a pessoa PRECISAR passar o slide: a resposta só está nos próximos slides.
+- O que milhares de testes A/B de manchete mostram (siga à risca):
+  1. NUNCA em forma de pergunta (sem "?", sem "Por que…", "Você sabia…"): pergunta parece menos informativa e é menos clicada.
+  2. Palavra NEGATIVA, de perda ou ameaça, puxa mais clique que palavra positiva: "sabotando", "estragando", "roubando", "o erro", "o vilão", "pare de". Todo gancho tem pelo menos uma.
+  3. Palavras simples, do dia a dia, como se fala no TikTok. Nada de termo técnico.
+  4. Informação na medida: diga o ASSUNTO de forma concreta (boca seca, olheira, cabelo sem volume) e esconda a RESPOSTA. Vago demais ("O motivo está aqui", "Isso muda tudo") e completo demais (já entrega a solução) perdem clique.
+- ALTO EM JOGO: emoções fortes (ansiedade, indignação, admiração) são as que mais espalham; tristeza e tédio derrubam. Ligue a dor pequena que o produto resolve a algo que o público quer MUITO ou tem medo de perder: aparência e atratividade (glow up, cara de cansado, rosto inchado, cabelo sem volume), energia e disposição, autoestima, como os outros te veem, dinheiro jogado fora. Ex.: "Boca seca toda manhã" é fraco; "Dormir de boca aberta está sabotando seu glow up" é forte.
 - Fórmulas (varie entre elas):
-  • erro escondido: "O erro que você comete antes de dormir"
+  • identidade/glow up: "Seu sono está sabotando seu glow up"
+  • vilão escondido: "Tem algo no seu quarto roubando sua energia"
   • contradição: "Não é o colchão que está estragando seu sono"
-  • mesmo assim: "Por que você acorda cansado mesmo dormindo 8h"
-  • chamado direto: "Se você acorda de boca seca, leia isso"
-  • vilão escondido: "Tem algo no seu quarto roubando seu sono"
-  • segredo: "Ninguém te conta isso sobre dormir mal"
-  • pare de: "Pare de tomar café depois das 18h"
-  • você está fazendo errado: "Você está limpando a pele do jeito errado"
-  • desafio de identidade: "Seu sono está sabotando seu glow up"
-  • lista com vilão (layout Lista): "6 coisas no seu quarto que roubam seu sono"
+  • erro comum: "O erro que deixa seu cabelo sem volume"
+  • chamado do público: "Se você acorda de boca seca, leia isso"
+  • pare de: "Pare de dormir de boca aberta"
+  • upgrade que ninguém conta: "O upgrade de sono que ninguém te contou"
+  • lista com vilão (layout Lista): "6 hábitos que te deixam com cara de cansado"
 - Se tiver número ("4 sinais", "6 coisas"), ele tem que ser igual à quantidade de itens que o carrossel mostra (no Mosaico, o slide de sinais tem 4; na Lista, são 6 itens).
-- Proibido: lista genérica sem dor nem surpresa (ex.: "6 coisas que mudaram meu jeito de dormir", "Dicas para dormir melhor"), frase poética ou vaga (ex.: "Sua noite começa antes de deitar", "Cuide de você"), estatística inventada, promessa de resultado, citar o produto.
-- O gancho é uma PROMESSA, e o carrossel inteiro tem que cumprir: se promete causas ("coisas que explicam sua boca seca"), cada item é uma causa daquela dor; se promete soluções, cada item resolve AQUELA dor. Nada de item que fuja do tema do gancho (ex.: gancho sobre boca seca com dica genérica de "quarto escuro").
+- Proibido: pergunta; lista genérica sem dor nem surpresa (ex.: "Dicas para dormir melhor"); frase poética ou vaga (ex.: "Sua noite começa antes de deitar", "O motivo está aqui"); estatística inventada; promessa de resultado; nome de doença; citar o produto.
+- O gancho é uma PROMESSA, e o carrossel inteiro tem que cumprir: se promete causas, cada item é uma causa daquela dor; se promete soluções, cada item resolve AQUELA dor. Nada de item que fuja do tema do gancho.
 - Os 3 ganchos têm que servir para o MESMO carrossel: só ofereça alternativas que os slides cumprem.
-- Antes de decidir, pense em pelo menos 8 ganchos de fórmulas diferentes e fique com os 3 mais instigantes: o melhor em "hook" e os outros 2 em "alt_hooks".`;
+- Antes de decidir, escreva pelo menos 10 ganchos de fórmulas diferentes e dê nota a cada um: é afirmação? tem palavra negativa? o que está em jogo importa MUITO para o público? assunto concreto e resposta escondida? palavras simples? cabe em 2 linhas? Fique com os 3 de nota maior: o melhor em "hook" e os outros 2 em "alt_hooks".`;
 
 // Regras comuns a todos os layouts (validadas no protótipo); a parte do layout vem de lib/layouts.ts
 const COMMON = `## Objetivo: VENDER o produto
@@ -31,6 +35,10 @@ const COMMON = `## Objetivo: VENDER o produto
 ## Coerência (o erro que mais derruba o carrossel)
 - Escolha UMA dor ou desejo específico do público e construa TUDO em volta dela: gancho, títulos, dicas e o produto como a resposta principal.
 - Escreva os slides primeiro e o gancho por último. Antes de responder, confira slide por slide: "isto entrega exatamente o que a capa prometeu?". Se não entrega, troque o item ou o gancho.
+
+## Prender a atenção em todos os slides
+- Cada slide de solução tem pelo menos 2 dicas NÃO óbvias: coisas que a maioria do público não conhece ou não faz (ex.: "fita bucal", "fronha de seda", "tira nasal", "chá de passiflora"). Conselho batido que todo mundo já sabe (beber água, dormir cedo, largar o celular) no máximo 1 por slide. Quem aprende algo novo salva e compartilha.
+- Títulos dos slides: curtos e concretos, com o mesmo tom do gancho (ex.: "Sinais de que você dorme mal", "O vilão está no seu quarto", "Rotina da noite").
 
 ## Regras de texto (PT-BR)
 - Título: até 5 palavras.
@@ -49,17 +57,17 @@ const COMMON = `## Objetivo: VENDER o produto
 - "why": só se o pedido disser "explicar o porquê": o motivo da dica em 3 a 7 palavras, minúsculas, concreto e com opinião (ex.: "poliéster é plástico", "o cheiro não passa pra fruta"). Benefício leve pode; promessa ou tratamento não. Caso contrário, "". No fechamento e no layout Lista, sempre "".
 - "kind": "person" se a foto mostra uma pessoa; "object" se mostra um objeto ou cenário sem pessoa; "product" só no quadrante do produto; "text" só quando o layout não tem foto.
 - "query": só para kind "object": busca no banco de imagens em INGLÊS, 2 a 4 substantivos concretos, minúsculos, no singular, SEM NENHUM adjetivo (ex.: "chamomile tea cup", "blackout curtain bedroom"). Para os outros kinds, "".
-- Prefira "object" a "person" sempre que a dica puder ser mostrada sem uma pessoa.
+- Rosto e corpo prendem o olho mais que objeto parado: use "person" sempre que a dica envolver o corpo, um hábito ou o uso de algo (ex.: tira no nariz, fita na boca, máscara nos olhos, alguém espreguiçando). "object" só quando a dica É um objeto. Pelo menos 2 quadrantes "person" por slide de grade (no slide do problema, os 4 podem ser).
 - "stock": true só para "object" que é UM objeto comum, sozinho, sem contexto (ex.: "óculos de sol", "copo de água"). false para cena, contexto ou ação e para os outros kinds. Na dúvida, false.
-- "ai_prompt": para "person" e "object": descrição em INGLÊS de uma foto realista e BONITA, que dá vontade (casa arrumada, luz natural, detalhes aconchegantes), sem texto na imagem. No slide do problema, a dor tem que ser reconhecível; nos de solução, a cena mostra o lado gostoso do hábito. Para "product": em INGLÊS, a CENA onde o produto aparece em uso ou no ambiente certo, começando por "the product" (ex.: "the product box on a wooden bedside table next to a lamp at night"); não descreva o produto em detalhe, a foto oficial é usada como referência. Para "text", "".
+- "ai_prompt": para "person" e "object": descrição em INGLÊS de uma foto realista, sem texto na imagem. Cada foto aparece PEQUENA no celular (um quadrante é 1/4 da tela), então: UM assunto só, em CLOSE, ocupando o quadro, com luz marcante e contraste. Nada de cena aberta de cômodo, quarto vazio ou mesa cheia de coisas. Varie cenário, luz e cor entre os slides (não repita "quarto aconchegante" em tudo). Pessoas bonitas e reais, do público do produto. No slide do problema, a dor aparece no rosto ou no corpo, em close (ex.: "close-up of a man waking up with his hand on his dry throat"); nos de solução, a pessoa já fazendo o hábito ou usando o item, com cara de quem está bem (ex.: "close-up of a man sleeping with a nasal strip on his nose").
+- Para "product": em INGLÊS, começando por "the product", o produto em close nas mãos de uma pessoa bonita que OLHA para ele, ou em uso (ex.: "the product held in the hand of a young man looking at it, bathroom mirror light"). O olhar de quem está na foto leva o olho de quem vê para o produto. Não descreva o produto em detalhe: a foto oficial é usada como referência. Para "text", "".
 
 ## Capa
 ${HOOK_RULES}
-- "ai_prompt" da capa combina com o gancho: gancho de dor mostra a pessoa sentindo aquela dor (ex.: acordando cansada, mão na boca seca), gancho de desejo mostra a pessoa já com o ganho. Nunca uma expressão que contradiga o gancho (sorrindo num gancho de dor).
-- "ai_prompt": em INGLÊS, retrato de uma pessoa bonita, comum o bastante para ser crível, olhando para a câmera, do gênero e faixa etária do público. Nunca uma celebridade. (Se o layout disser que não há fotos, "".)
+- A foto da capa é o que para o dedo: rosto MUITO bonito e olhar direto para a câmera são o que mais prende o olho. "ai_prompt": em INGLÊS, retrato em close (do peito para cima) de uma pessoa muito atraente e aspiracional, do gênero e da faixa etária do público, olhando direto para a câmera, com expressão séria e intensa que combina com o gancho, luz dramática com sombras fortes (o slide vira preto e branco). É quem o público quer ser. Nunca sorrindo num gancho de dor, nunca abatida ou triste. Nunca uma celebridade. (Se o layout disser que não há fotos, "".)
 
 ## Legenda
-- "caption": PT-BR, até 150 caracteres, que vende: dor ou desejo em poucas palavras + o ganho do produto + chamada direta pro "carrinho laranja" 🛒. Ex.: "Acorda de boca seca? A fita mantém a boca fechada e você respira pelo nariz a noite toda. Tá no carrinho laranja 🛒".
+- "caption": PT-BR, até 180 caracteres, que vende: dor ou desejo em poucas palavras + o ganho do produto + chamada direta pro "carrinho laranja" 🛒 + uma pergunta curta e fácil de responder, que puxa comentário (comentário faz o TikTok entregar mais). Ex.: "Dormir de boca aberta acaba com seu sono. A fita mantém a boca fechada e você respira pelo nariz a noite toda. Tá no carrinho laranja 🛒 Qual desses você já faz?".
 - "hashtags": 3 a 5 (o Instagram aceita no máximo 5), em PT-BR, só minúsculas, sem espaços, começando com #. Nunca use hashtags que revelem anúncio ou afiliação (#afiliado, #publi, #ad, #carrinholaranja).
 
 ## Saída
