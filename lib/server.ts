@@ -125,7 +125,7 @@ const STYLE = {
   cover: ", black and white editorial portrait photo, close-up from the chest up, very attractive person, intense direct eye contact with the camera, dramatic side light with deep shadows, high contrast, film grain, not a celebrity, no text, no watermark",
 } as const;
 
-/** FLUX.2 no fal.ai. O filtro de segurança devolve imagem preta: nesse caso tenta 1x com roupa explícita. */
+/** FLUX.2 no fal.ai. O filtro de segurança devolve imagem preta ou 422: nesse caso tenta 1x com roupa explícita. */
 /** ref: foto do produto; com ela usa o FLUX.2 edit, que põe o produto real numa cena nova */
 export async function generate(prompt: string, kind: keyof typeof STYLE, ref?: string): Promise<Buffer> {
   for (const extra of ["", ", fully clothed, wearing pajamas or casual clothes"]) {
@@ -142,11 +142,12 @@ export async function generate(prompt: string, kind: keyof typeof STYLE, ref?: s
         sync_mode: true, // imagem volta como data URI
       }),
     });
+    if (r.status === 422) continue; // filtro de conteúdo do fal.ai (ex.: pessoa no chuveiro): tenta com roupa; não é "ocupado"
     if (!r.ok) throw new Error(`fal.ai ${r.status}`);
     const data = await r.json();
     if (!data.has_nsfw_concepts?.some(Boolean)) return Buffer.from(data.images[0].url.split(",")[1], "base64");
   }
-  throw new Error("Imagem bloqueada pelo filtro; tente outra descrição");
+  throw new Error("O filtro do gerador bloqueou essa foto. Toque no quadro e use \"Enviar minha foto\"");
 }
 
 /** Guarda a imagem e devolve uma URL pública. */
