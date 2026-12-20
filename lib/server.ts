@@ -109,7 +109,7 @@ Estilo: sempre "viral" (o padrão; o usuário troca se quiser).
       messages: [{ role: "user", content: `Produto: ${product.title}` }],
       output_config: { format: zodOutputFormat(Recommendation), effort: "low" },
     });
-    return r.stop_reason !== "refusal" && r.parsed_output ? r.parsed_output : DEFAULT_PICK;
+    return r.stop_reason !== "refusal" && r.parsed_output ? { ...r.parsed_output, style: "viral" } : DEFAULT_PICK;
   } catch {
     return DEFAULT_PICK; // recomendação é opcional: se falhar, segue com o padrão
   }
