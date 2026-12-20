@@ -6,7 +6,7 @@ export const LAYOUTS = {
     rules: `- Depois da capa, 5 slides. Slides 1 a 4: grade 2x2, ou seja, 4 quadrantes, cada um com uma dica curta escrita sobre a foto e um título atravessando o meio do slide.
 - Slide 1: o PROBLEMA. Título tipo "Sinais de que…"; 4 sinais que o público reconhece em si mesmo.
 - Slides 2, 3 e 4: SOLUÇÕES, uma categoria por slide (ex.: ambiente, rotina, alimentação). 4 dicas por slide.
-- O produto aparece EXATAMENTE UMA VEZ, como uma das dicas de um slide de solução (kind "product"), no slide onde faz mais sentido.
+- O produto aparece EXATAMENTE UMA VEZ entre as dicas (fora a foto do fechamento), como uma das dicas de um slide de solução (kind "product"), no slide onde faz mais sentido.
 - Slide 5: fechamento, 1 único quadrante (foto inteira), título que manda tocar no carrinho do post NOMEANDO o produto pelo nome genérico, até 7 palavras (ex.: "A fita bucal tá no carrinho 🛒", "Toca no carrinho e leva a fita 🛒"); nunca uma frase vaga que não diga qual é o produto.
 - Dica ("tip"): 2 a 5 palavras, minúsculas, sem ponto final. As 4 dicas de um slide formam um conjunto coerente.`,
   },
@@ -25,7 +25,7 @@ export const LAYOUTS = {
     rules: `- Depois da capa, 5 slides: 4 comparações (slides 1 a 4) e o fechamento (slide 5).
 - Cada comparação tem "title" com o tema (até 4 palavras) e EXATAMENTE 2 quadrantes: o primeiro é o que EVITAR, o segundo é o que PREFERIR no lugar. "tip": 2 a 5 palavras, minúsculas.
 - As duas fotos de uma comparação mostram a mesma situação, só que feita do jeito errado e do jeito certo.
-- O produto aparece EXATAMENTE UMA VEZ, como um "prefira" (kind "product").
+- O produto aparece EXATAMENTE UMA VEZ entre as dicas (fora a foto do fechamento), como um "prefira" (kind "product").
 - Slide 5: fechamento, 1 quadrante (foto inteira), título que manda tocar no carrinho do post NOMEANDO o produto pelo nome genérico, até 7 palavras (ex.: "A fita bucal tá no carrinho 🛒", "Toca no carrinho e leva a fita 🛒"); nunca uma frase vaga que não diga qual é o produto, "tip" "".`,
   },
   notas: {

@@ -122,7 +122,7 @@ const STYLE = {
   // produto na mão de alguém que olha para ele: o olhar de quem está na foto puxa o olho para o produto
   product: ", close-up lifestyle photo shot on iPhone, striking natural light with contrast, attractive but real-looking person, simple uncluttered background, sharp focus, no text, no watermark",
   // capa: rosto atraente com olhar direto é o que mais prende o olho; o P&B é aplicado na montagem do slide
-  cover: ", black and white editorial portrait photo, close-up from the chest up, very attractive person, intense direct eye contact with the camera, dramatic side light with deep shadows, high contrast, film grain, not a celebrity, no text, no watermark",
+  cover: ", black and white editorial portrait photo, close-up from the chest up, very attractive person wearing a simple top, intense direct eye contact with the camera, dramatic side light with deep shadows, high contrast, film grain, not a celebrity, no text, no watermark",
 } as const;
 
 /** FLUX.2 no fal.ai. O filtro de segurança devolve imagem preta ou 422: nesse caso tenta 1x com roupa explícita. */
