@@ -21,7 +21,7 @@ export default function NewCarousel({ left }: { left: number }) {
   const [link, setLink] = useState("");
   const [rec, setRec] = useState<Pick | null>(null);
   const [layout, setLayout] = useState<LayoutId>("mosaico");
-  const [style, setStyle] = useState<StyleId>("tiktok");
+  const [style, setStyle] = useState<StyleId>("viral");
   const [angle, setAngle] = useState("");
   const [why, setWhy] = useState(false);
   const [busy, setBusy] = useState<"" | "reading" | "writing">("");

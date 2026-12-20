@@ -19,7 +19,7 @@ export async function POST(req: Request) {
     const { link, layout: l, style: st, angle: a, why } = await req.json();
     const angle = typeof a === "string" ? a.trim().slice(0, 300) : ""; // texto livre do próprio usuário, só afeta o carrossel dele
     const layout = isLayout(l) ? l : "mosaico";
-    const style = isStyle(st) ? st : "tiktok"; // escolhido pelo usuário (a IA só recomenda)
+    const style = isStyle(st) ? st : "viral"; // escolhido pelo usuário (a IA só recomenda)
     const product = await readProduct(String(link ?? ""));
     product.link = String(link).trim(); // já validado como link do TikTok Shop; o afiliado precisa dele para marcar o produto
     const photo = await fetch(product.image).catch(() => null);
