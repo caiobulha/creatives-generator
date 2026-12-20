@@ -17,7 +17,7 @@ const claude = new Anthropic({ baseURL: "https://api.anthropic.com" });
 /** Link de compartilhamento do TikTok Shop -> nome e foto do produto, lidos do og_info do redirect (sem scraping). */
 // o servidor só segue redirects e baixa fotos de domínios do TikTok (evita usar o app para acessar outros servidores)
 const tiktok = (u: URL) => u.protocol === "https:" && /(^|\.)tiktok\.com$/.test(u.hostname);
-const tiktokImage = (u: URL) => u.protocol === "https:" && /(^|\.)(ibyteimg|byteimg|tiktokcdn|tiktokcdn-us|tiktokcdn-eu)\.com$/.test(u.hostname);
+const tiktokImage = (u: URL) => u.protocol === "https:" && /(^|\.)(ibyteimg|byteimg|tiktokcdn|tiktokcdn-us|tiktokcdn-eu|ttcdn-us)\.com$/.test(u.hostname);
 
 export async function readProduct(link: string): Promise<Product> {
   let url: URL;
