@@ -56,7 +56,7 @@ export default function NewCarousel({ left }: { left: number }) {
     if (!data) return;
     // a IA escreve em segundo plano: o carrossel aparece na lista como "escrevendo" e o formulário fica livre
     setRec(null); setLink(""); setAngle(""); setWhy(false);
-    toast("Carrossel na fila! Ele aparece em \"Meus carrosséis\" e fica pronto em uns 30 segundos. Já pode colar outro link.");
+    toast("Carrossel na fila! Ele aparece em \"Meus carrosséis\" e fica pronto em uns 2 minutos, mesmo com o app fechado. Já pode colar outro link.");
     router.refresh();
   }
 

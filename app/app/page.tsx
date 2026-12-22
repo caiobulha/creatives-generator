@@ -38,7 +38,7 @@ export default async function AppHome() {
           {list.map((c) => c.status === "gerando" || c.status === "erro" ? (
             <div key={c.id} className={`thumb ${c.status}`} aria-live="polite">
               <span className="ph note">{c.status === "gerando" ? <><span className="spin" aria-hidden="true" />Escrevendo o carrossel…</> : "Não deu certo"}</span>
-              <span className="muted small">{c.status === "gerando" ? "Leva uns 30 segundos. Pode continuar usando o site." : `${c.error ?? "Erro"}. Não gastou seu carrossel; tente de novo.`}</span>
+              <span className="muted small">{c.status === "gerando" ? "Leva uns 2 minutos com as fotos. Pode sair do site." : `${c.error ?? "Erro"}. Não gastou seu carrossel; tente de novo.`}</span>
               <span className="muted small">{c.title}</span>
             </div>
           ) : (
