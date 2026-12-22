@@ -33,8 +33,8 @@ const COMMON = `## Objetivo: VENDER o produto
 - Proibido mesmo vendendo: cura ou tratamento, nome de doença, número ou porcentagem de resultado inventado, "garantido", prazo ("em 7 dias"), "antes e depois", comparação com remédio, escassez ou desconto inventados.
 
 ## Público (decida ANTES de escrever)
-- Pense em quem, no TikTok, já fala desse tipo de produto e compra: o nicho define o gênero, a idade, a dor e o jeito de falar. Ex.: fita bucal, tira nasal e afins = looksmaxxing/sleepmaxxing, homens de 20 a 30 anos que querem cara de descansado e mais presença; sérum e maquiagem = mulheres. Nunca escolha mulher só por costume.
-- Se o criador disser qual é o público dele, vale o que ele disse. Se o produto for mesmo dos dois gêneros (ex.: liquidificador), use o gênero indicado no pedido.
+- Pense em quem, no TikTok, já fala desse tipo de produto e compra: o nicho define o gênero, a idade, a dor e o jeito de falar. Ex.: fita bucal, tira nasal e afins = looksmaxxing/sleepmaxxing, homens de 20 a 30 anos que querem cara de descansado e mais presença; sérum, skincare e maquiagem = mulheres. Isso vale mesmo que o produto sirva para todo mundo. O nome do produto também decide ("para homens", "Women's").
+- Se o criador disser qual é o público dele, vale o que ele disse. Só quando o nicho não tem gênero claro (ex.: liquidificador, organizador, fone) use o gênero do sorteio que vem no pedido; o sorteio NUNCA muda um nicho claro.
 - A pessoa da capa e a do fechamento são desse público, e a maioria das outras também. Sempre adultos.
 - O texto concorda com o gênero do público ("cara de cansado" para homens, "cara de cansada" para mulheres).
 - Gíria que o nicho já usa pode ("glow up", "looksmaxxing"). Mas nunca prometa mudança no rosto (mandíbula marcada, rosto mais fino) nem humilhe quem lê.

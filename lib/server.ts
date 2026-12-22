@@ -51,7 +51,7 @@ export async function writeCarousel(
     opts.angle && `Jeito e opinião do criador (use como personalidade, não copie literalmente):\n${opts.angle}`,
     opts.why ? "Explicar o porquê: sim" : "Explicar o porquê: não",
     // sorteado aqui porque o modelo, sozinho, escolhe mulher sempre
-    `Se o produto for dos dois gêneros, a pessoa da capa e do fechamento é: ${Math.random() < 0.5 ? "homem" : "mulher"}`,
+    `Sorteio de gênero (só para nicho sem gênero claro; se o nicho já define o público, ignore): ${Math.random() < 0.5 ? "homem" : "mulher"}`,
   ].filter(Boolean).join("\n\n");
   // foto só se for um formato que a API aceita; senão segue só com o texto
   const photo = opts.photo && (VISION_TYPES as readonly string[]).includes(opts.photo.type) ? opts.photo : null;
