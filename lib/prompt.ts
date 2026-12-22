@@ -42,13 +42,13 @@ const COMMON = `## Objetivo: VENDER o produto
 ## Coerência (o erro que mais derruba o carrossel)
 - Escolha UMA dor ou desejo específico do público e construa TUDO em volta dela: gancho, títulos, dicas e o produto como a resposta principal.
 - Escreva os slides primeiro e o gancho por último. Antes de responder, confira slide por slide: "isto entrega exatamente o que a capa prometeu?". Se não entrega, troque o item ou o gancho.
-- Se o gancho fala em "o erro", "o vilão" ou "tem algo", o carrossel tem que revelar QUAL é, já no título do slide do problema (ex.: gancho "O erro que deixa você com cara de cansado", título "Sinais de que você dorme de boca aberta").
+- Se o gancho fala em "o erro", "o vilão" ou "tem algo", o carrossel tem que revelar QUAL é, já no título do slide do problema (ex.: gancho "O erro que deixa você com cara de cansado", título "Você dorme de boca aberta").
 
 ## Prender a atenção em todos os slides
 - Cada slide de solução tem pelo menos 2 dicas NÃO óbvias: coisas que a maioria do público não conhece ou não faz (ex.: "fita bucal", "fronha de seda", "tira nasal", "chá de passiflora"). Conselho batido que todo mundo já sabe (beber água, dormir cedo, largar o celular) no máximo 1 por slide. Quem aprende algo novo salva e compartilha.
-- Títulos dos slides: curtos e concretos. O título diz O QUE SÃO as 4 fotos: quem lê só o título tem que adivinhar o tipo de dica que vem embaixo.
-  • slide do problema: título de problema ("Sinais de que…") e só sinais.
-  • slide de solução: título que promete o que fazer, ter ou usar (ex.: "Arrume o quarto assim", "Antes de deitar", "O que vai no prato"). NUNCA "vilão", "erro" ou outro problema no título de um slide de soluções: a pessoa espera ver os vilões, vê "fronha de seda" e "umidificador", e fica confusa.
+- Títulos dos slides: 2 a 5 palavras, em português correto e natural, do jeito que alguém fala no TikTok. Se não couber, escolha outra frase; nunca corte palavra ("Sinais de dormir boca aberta" está errado). O título diz O QUE SÃO as 4 fotos: quem lê só o título tem que adivinhar o tipo de dica que vem embaixo.
+  • slide do problema: título de problema (ex.: "Sinais de sono ruim") e só sinais.
+  • slide de solução: nome da categoria ou uma ordem curta e direta, como nos carrosséis que viralizaram: "Rotina da noite", "Otimize seu ambiente", "Comece pelo interior". Gíria do nicho vale ("Setup do sono"). Nada com cara de manual ou de receita: "Arrume o quarto assim", "O que vai no prato", "Use na hora de dormir", "Como fazer…". NUNCA "vilão", "erro" ou outro problema no título de um slide de soluções: a pessoa espera ver os vilões, vê "fronha de seda" e "umidificador", e fica confusa.
   • teste cada dica lendo "título: dica". Se uma não encaixa, troque a dica de slide ou mude o título.
 
 ## Regras de texto (PT-BR)

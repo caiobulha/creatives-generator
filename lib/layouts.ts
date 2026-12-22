@@ -4,7 +4,7 @@ export const LAYOUTS = {
     name: "Mosaico 2x2",
     desc: "4 fotos por slide com dicas curtas. O formato que mais viraliza.",
     rules: `- Depois da capa, 5 slides. Slides 1 a 4: grade 2x2, ou seja, 4 quadrantes, cada um com uma dica curta escrita sobre a foto e um título atravessando o meio do slide.
-- Slide 1: o PROBLEMA. Título tipo "Sinais de que…"; 4 sinais que o público reconhece em si mesmo.
+- Slide 1: o PROBLEMA. Título de problema (ex.: "Sinais de sono ruim"); 4 sinais que o público reconhece em si mesmo.
 - Slides 2, 3 e 4: SOLUÇÕES, uma categoria por slide (ex.: ambiente, rotina, alimentação). 4 dicas por slide.
 - O produto aparece EXATAMENTE UMA VEZ entre as dicas (fora a foto do fechamento), como uma das dicas de um slide de solução (kind "product"), no slide onde faz mais sentido.
 - Slide 5: fechamento, 1 único quadrante (foto inteira), título que manda tocar no carrinho do post NOMEANDO o produto pelo nome genérico, até 7 palavras (ex.: "A fita bucal tá no carrinho 🛒", "Toca no carrinho e leva a fita 🛒"); nunca uma frase vaga que não diga qual é o produto.
