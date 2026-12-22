@@ -50,6 +50,8 @@ export async function writeCarousel(
     opts.photo && "A imagem acima é a foto oficial do produto: use para entender o que ele é (formato, embalagem, quantidade), sem descrever a foto nas dicas.",
     opts.angle && `Jeito e opinião do criador (use como personalidade, não copie literalmente):\n${opts.angle}`,
     opts.why ? "Explicar o porquê: sim" : "Explicar o porquê: não",
+    // sorteado aqui porque o modelo, sozinho, escolhe mulher sempre
+    `Se o produto for dos dois gêneros, a pessoa da capa e do fechamento é: ${Math.random() < 0.5 ? "homem" : "mulher"}`,
   ].filter(Boolean).join("\n\n");
   // foto só se for um formato que a API aceita; senão segue só com o texto
   const photo = opts.photo && (VISION_TYPES as readonly string[]).includes(opts.photo.type) ? opts.photo : null;
