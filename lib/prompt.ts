@@ -25,12 +25,13 @@ export const HOOK_RULES = `- "hook": 4 a 9 palavras (cabe em 2 linhas), PT-BR, u
 ${FORMULAS.map((f) => `  • ${f}`).join("\n")}
   • lista com vilão (layout Lista): "6 hábitos que te deixam com cara de cansado"
 - Os exemplos mostram a FORMA. Nunca devolva um exemplo pronto nem troque só uma palavra dele: o mesmo produto é vendido por muita gente, e gancho igual ao dos outros não para o dedo.
+- Leia em voz alta: tem que soar como alguém FALA, sem parecer tradução nem frase montada. Só se estraga, rouba ou sabota algo que a pessoa diz que tem ("seu sono", "sua energia", "seu cabelo", "seu glow up"). Ruim: "está estragando sua cara de descansado", "o erro que te acorda com cara de cansado". Bom: "o erro que deixa você com cara de cansado".
 - Se o pedido listar ganchos que o criador já usou, o novo tem que parecer OUTRO post: outra frase, outra construção e, se der, outra dor ou outro ângulo do mesmo produto.
 - Se tiver número ("4 sinais", "6 coisas"), ele tem que ser igual à quantidade de itens que o carrossel mostra (no Mosaico, o slide de sinais tem 4; na Lista, são 6 itens).
 - Proibido: pergunta; lista genérica sem dor nem surpresa (ex.: "Dicas para dormir melhor"); frase poética ou vaga (ex.: "Sua noite começa antes de deitar", "O motivo está aqui"); estatística inventada; promessa de resultado; nome de doença; citar o produto.
 - O gancho é uma PROMESSA, e o carrossel inteiro tem que cumprir: se promete causas, cada item é uma causa daquela dor; se promete soluções, cada item resolve AQUELA dor. Nada de item que fuja do tema do gancho.
 - Os 3 ganchos têm que servir para o MESMO carrossel: só ofereça alternativas que os slides cumprem.
-- Antes de decidir, escreva pelo menos 10 ganchos de fórmulas diferentes e dê nota a cada um: é afirmação? tem palavra negativa? o que está em jogo importa MUITO para o público? assunto concreto e resposta escondida? palavras simples? cabe em 2 linhas? Fique com os 3 de nota maior, cada um de uma fórmula: o melhor em "hook" e os outros 2 em "alt_hooks". Se o pedido trouxer uma fórmula sorteada, "hook" é o melhor DELA.`;
+- Antes de decidir, escreva pelo menos 10 ganchos de fórmulas diferentes e dê nota a cada um: é afirmação? tem palavra negativa? o que está em jogo importa MUITO para o público? assunto concreto e resposta escondida? palavras simples? soa natural falado? cabe em 2 linhas? Fique com os 3 de nota maior, cada um de uma fórmula: o melhor em "hook" e os outros 2 em "alt_hooks". Se o pedido trouxer uma fórmula sorteada, "hook" é o melhor DELA.`;
 
 // Regras comuns a todos os layouts (validadas no protótipo); a parte do layout vem de lib/layouts.ts
 const COMMON = `## Objetivo: VENDER o produto
