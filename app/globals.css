@@ -322,7 +322,7 @@ select { font: inherit; border: 1px solid var(--line); border-radius: 8px; paddi
 .voice { border: 0; padding: 0; margin: 6px 0; display: grid; gap: 6px; }
 .voice legend { margin-bottom: 4px; }
 .check { display: flex; gap: 8px; align-items: center; font-size: 14px; }
-.check input { accent-color: var(--orange); width: 18px; height: 18px; }
+.check input { accent-color: var(--orange); width: 18px; height: 18px; flex: none; }
 .hl { color: var(--orange); }
 
 /* header */

@@ -94,5 +94,15 @@ ${HOOK_RULES}
 Responda SOMENTE com um JSON válido, sem markdown, neste formato:
 {"cover":{"hook":"...","alt_hooks":["...","..."],"ai_prompt":"..."},"slides":[{"title":"...","quads":[{"tip":"...","why":"...","kind":"person|object|product|text","query":"...","stock":false,"ai_prompt":"..."}]}],"caption":"...","hashtags":["#..."]}`;
 
-export const systemPrompt = (layout: LayoutId) =>
-  `Você escreve carrosséis de TikTok (modo foto) para afiliados do TikTok Shop Brasil, no layout "${LAYOUTS[layout].name}".\n\n## O layout\n${LAYOUTS[layout].rules}\n\n${COMMON}`;
+// Quem ainda não pode marcar produto no post escolhe "pedir pra seguir": falar de carrinho ali mandaria a pessoa para um botão que não existe
+const FOLLOW = `
+
+## ESTE carrossel pede para SEGUIR, não para comprar (vale no lugar de tudo que foi dito acima sobre fechamento, legenda e venda)
+- O criador ainda não tem carrinho no post. Nenhum texto fala em carrinho, link, compra, preço ou "leva", nem usa 🛒.
+- O produto continua aparecendo UMA vez entre as dicas (kind "product"), como conselho, no mesmo tom das outras.
+- Slide de fechamento: título que pede para seguir e diz o que a pessoa vai receber, no tema do carrossel, 3 a 7 palavras, natural (forma: "Segue pra mais dicas de cabelo"). Não cita o produto. "tip" "".
+- Foto do fechamento: kind "person", sem o produto: retrato em close de uma pessoa muito atraente do público, outra que não a da capa, confiante, olhando para a câmera, já com o resultado que o público quer. No layout sem fotos, continua kind "text" com "ai_prompt" "".
+- "caption": a dor ou o ganho em poucas palavras + pedido para seguir + a pergunta curta que puxa comentário.`;
+
+export const systemPrompt = (layout: LayoutId, follow = false) =>
+  `Você escreve carrosséis de TikTok (modo foto) para afiliados do TikTok Shop Brasil, no layout "${LAYOUTS[layout].name}".\n\n## O layout\n${LAYOUTS[layout].rules}\n\n${COMMON}${follow ? FOLLOW : ""}`;

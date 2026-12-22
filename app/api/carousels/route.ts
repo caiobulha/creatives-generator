@@ -17,7 +17,7 @@ export async function POST(req: Request) {
   try {
     // shortcut: dois pedidos simultâneos podem passar 1 carrossel da cota; travar com contador atômico se virar abuso
     if ((await usage(user)).left <= 0) return Response.json({ error: "Seus carrosséis do plano acabaram", upgrade: true }, { status: 402 });
-    const { link, layout: l, style: st, angle: a, why } = await req.json();
+    const { link, layout: l, style: st, angle: a, why, follow } = await req.json();
     const angle = typeof a === "string" ? a.trim().slice(0, 300) : ""; // texto livre do próprio usuário, só afeta o carrossel dele
     const layout = isLayout(l) ? l : "mosaico";
     const style = isStyle(st) ? st : "viral"; // escolhido pelo usuário (a IA só recomenda)
@@ -34,7 +34,7 @@ export async function POST(req: Request) {
     after(async () => {
       try {
         // a mesma foto vai para o Sonnet "ver" o produto (~R$ 0,01 a mais por carrossel)
-        const spec = await writeCarousel(product, layout, { angle, why: why === true, used: await usedHooks(user.id), photo: { data: bytes.toString("base64"), type } });
+        const spec = await writeCarousel(product, layout, { angle, why: why === true, follow: follow === true, used: await usedHooks(user.id), photo: { data: bytes.toString("base64"), type } });
         await sql`update carousels set spec = ${spec} where id = ${row.id}`;
         const cover = promptFor(spec, "cover");
         if (cover.prompt) {

@@ -49,7 +49,7 @@ export async function usedHooks(userId: string): Promise<string[]> {
 
 export async function writeCarousel(
   product: Product, layout: LayoutId,
-  opts: { angle?: string; why?: boolean; used?: string[]; photo?: { data: string; type: string } } = {},
+  opts: { angle?: string; why?: boolean; follow?: boolean; used?: string[]; photo?: { data: string; type: string } } = {},
 ): Promise<Spec> {
   const text = [
     `Produto:\n${product.title}`,
@@ -66,7 +66,7 @@ export async function writeCarousel(
   const r = await claude.beta.messages.parse({
     model: "claude-sonnet-5-5",
     max_tokens: 16000,
-    system: systemPrompt(layout),
+    system: systemPrompt(layout, opts.follow),
     messages: [{ role: "user", content: [
       ...(photo ? [{ type: "image" as const, source: { type: "base64" as const, media_type: photo.type as (typeof VISION_TYPES)[number], data: photo.data } }] : []),
       { type: "text" as const, text },

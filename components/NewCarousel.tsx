@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { LAYOUTS, type LayoutId } from "@/lib/layouts";
 import { PLANS } from "@/lib/plans";
 import { STYLES, STYLE_PREVIEW, type StyleId } from "@/lib/styles";
@@ -24,6 +24,10 @@ export default function NewCarousel({ left }: { left: number }) {
   const [style, setStyle] = useState<StyleId>("viral");
   const [angle, setAngle] = useState("");
   const [why, setWhy] = useState(false);
+  const [follow, setFollow] = useState(false);
+  // fica lembrado no aparelho: quem ainda não tem carrinho escolheria a mesma coisa toda vez
+  useEffect(() => { try { setFollow(localStorage.getItem("fim") === "seguir"); } catch {} }, []);
+  const pickEnd = (f: boolean) => { setFollow(f); try { localStorage.setItem("fim", f ? "seguir" : "carrinho"); } catch {} };
   const [busy, setBusy] = useState<"" | "reading" | "writing">("");
 
   if (left <= 0) return (
@@ -51,7 +55,7 @@ export default function NewCarousel({ left }: { left: number }) {
 
   async function generate() {
     setBusy("writing");
-    const data = await post("/api/carousels", { link, layout, style, angle, why });
+    const data = await post("/api/carousels", { link, layout, style, angle, why, follow });
     setBusy("");
     if (!data) return;
     // a IA escreve em segundo plano: o carrossel aparece na lista como "escrevendo" e o formulário fica livre
@@ -109,6 +113,12 @@ export default function NewCarousel({ left }: { left: number }) {
               ))}
             </fieldset>
           )}
+
+          <fieldset className="voice" disabled={!!busy}>
+            <legend className="small"><strong>Último slide</strong></legend>
+            <label className="check"><input type="radio" name="end" checked={!follow} onChange={() => pickEnd(false)} /> Mandar pro carrinho laranja</label>
+            <label className="check"><input type="radio" name="end" checked={follow} onChange={() => pickEnd(true)} /> Pedir pra seguir (pra quem ainda não tem 1.000 seguidores)</label>
+          </fieldset>
 
           <fieldset className="voice" disabled={!!busy}>
             <legend className="small"><strong>Seu jeito</strong> · opcional</legend>
