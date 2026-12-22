@@ -4,7 +4,7 @@ import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { neon } from "@neondatabase/serverless";
 import { put } from "@vercel/blob";
 import { z } from "zod";
-import { Carousel, type Product, type Spec } from "./schema";
+import { Carousel, missing, promptFor, type Product, type Spec } from "./schema";
 import { STYLES, type StyleId } from "./styles";
 import { LAYOUTS, type LayoutId } from "./layouts";
 import { HOOK_RULES, systemPrompt } from "./prompt";
@@ -151,6 +151,36 @@ export async function generate(prompt: string, kind: keyof typeof STYLE, ref?: s
     if (!data.has_nsfw_concepts?.some(Boolean)) return Buffer.from(data.images[0].url.split(",")[1], "base64");
   }
   throw new Error("O filtro do gerador bloqueou essa foto. Toque no quadro e use \"Enviar minha foto\"");
+}
+
+/** Falha passageira do gerador (fora do ar, fila cheia, demora): vale tentar de novo. */
+export const isTransient = (msg: string) => /fal\.ai|abort|timeout|fetch failed/i.test(msg);
+
+/** Gera e guarda a foto de um quadro. Produto: cena nova a partir da foto oficial, para não destoar das outras. */
+export const makePhoto = async (p: ReturnType<typeof promptFor>, product: Product) => p.kind === "product"
+  ? store("produto-cena.jpg", await generate(p.prompt, "product", product.image))
+  : store("ia.jpg", await generate(p.prompt, p.kind as keyof typeof STYLE));
+
+/** Gera no servidor as fotos que faltam (menos as já feitas), 3 por vez: o fal.ai devolve 429 com muitas em paralelo. O que falhar o editor tenta de novo ao abrir. */
+export async function fillPhotos(id: string, spec: Spec, product: Product) {
+  const [row] = await sql`select images from carousels where id = ${id}`;
+  const todo = missing({ spec, images: row.images });
+  const worker = async () => {
+    for (let k; (k = todo.shift()); ) for (let attempt = 1; attempt <= 4; attempt++) {
+      try {
+        const url = await makePhoto(promptFor(spec, k), product);
+        // não passa por cima de uma foto que a pessoa enviou enquanto isso
+        await sql`update carousels set images = jsonb_set(images, ${[k]}, to_jsonb(${url}::text)) where id = ${id} and not jsonb_exists(images, ${k})`;
+        break;
+      } catch (e) {
+        const msg = (e as Error).message;
+        console.error("[fotos] falhou:", id, k, `tentativa ${attempt}`, msg);
+        if (!isTransient(msg)) break;
+        await new Promise((ok) => setTimeout(ok, attempt * 4000));
+      }
+    }
+  };
+  await Promise.all([worker(), worker(), worker()]);
 }
 
 /** Guarda a imagem e devolve uma URL pública. */

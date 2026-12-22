@@ -20,8 +20,8 @@ export type Spec = z.infer<typeof Carousel>;
 // No app cada foto ganha a URL da imagem; "cover" e "s{slide}q{quad}" são as chaves
 export type Images = Record<string, string>;
 export type Product = { title: string; image: string; link?: string }; // link: só nos carrosséis criados a partir de 09/12
-// spec é nulo enquanto status = "gerando" (a IA escreve em segundo plano)
-export type Row = { id: string; product: Product; spec: Spec; images: Images; style: string; layout: string; status: "gerando" | "pronto" | "erro"; error: string | null };
+// spec é nulo enquanto status = "gerando" (a IA escreve em segundo plano); "fotos" = texto pronto, o servidor ainda gera as fotos
+export type Row = { id: string; product: Product; spec: Spec; images: Images; style: string; layout: string; status: "gerando" | "fotos" | "pronto" | "erro"; error: string | null };
 
 export const keys = (spec: Spec) => [
   "cover",
@@ -34,3 +34,9 @@ export function promptFor(spec: Spec, key: string): { prompt: string; kind: "per
   const q = spec.slides[si].quads[qi];
   return { prompt: q.ai_prompt, kind: q.kind };
 }
+
+/** Quadros que deveriam ter foto gerada e ainda não têm (produto ganha cena a partir da foto oficial; Notas não gera). */
+export const missing = ({ spec, images }: { spec: Spec; images: Images }) => keys(spec).filter((k) => {
+  const p = promptFor(spec, k);
+  return !images[k] && p.prompt && p.kind !== "text";
+});

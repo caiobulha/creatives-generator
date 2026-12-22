@@ -4,16 +4,11 @@ import Link from "next/link";
 import Loading from "@/components/Loading";
 import { toast } from "@/components/Toaster";
 import { use, useCallback, useEffect, useRef, useState } from "react";
-import { keys, promptFor, type Images, type Row, type Spec } from "@/lib/schema";
+import { missing, promptFor, type Images, type Row, type Spec } from "@/lib/schema";
 import { STYLES, type StyleId } from "@/lib/styles";
 
 const MAX_SLIDES = 20; // mesmo limite do servidor
 const QW = 540, QH = 720, W = 1080, H = 1440;
-// quadros que deveriam ter foto gerada e ainda não têm (produto ganha cena a partir da foto oficial; Notas não gera)
-const missing = (row: Row) => keys(row.spec).filter((k) => {
-  const p = promptFor(row.spec, k);
-  return !row.images[k] && p.prompt && p.kind !== "text";
-});
 const ROT = ["-2.5deg", "2deg", "1.5deg", "-2deg"]; // inclinação das dicas no estilo Feminino, para parecer colado à mão
 
 export default function Editor({ params }: { params: Promise<{ id: string }> }) {
@@ -29,18 +24,26 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
   const save = (body: unknown) => { saving.current = saving.current.then(() => fetch(`/api/carousels/${id}`, { method: "PATCH", body: JSON.stringify(body) })).then(() => {}, () => {}); };
 
   useEffect(() => {
-    let t: ReturnType<typeof setTimeout>;
-    const load = () => fetch(`/api/carousels/${id}`).then((r) => {
+    let t: ReturnType<typeof setTimeout>, on = true;
+    const again = () => { if (on) t = setTimeout(load, 3000); };
+    // com prazo: o iPhone congela a página com a tela apagada e o pedido pode nunca responder
+    const load = () => fetch(`/api/carousels/${id}`, { signal: AbortSignal.timeout(15_000) }).then((r) => {
       if (r.status === 401) location.href = `/entrar?next=/c/${id}`;
+      else if (r.status >= 500) again();
       else if (!r.ok) setMsg("Carrossel não encontrado");
-      else r.json().then((row: Row) => {
-        if (row.status === "gerando") { setMsg("A IA ainda está escrevendo este carrossel…"); t = setTimeout(load, 3000); }
+      else return r.json().then((row: Row) => {
+        if (row.status === "gerando") { setMsg("A IA ainda está escrevendo este carrossel…"); again(); }
         else if (row.status === "erro") setMsg(`Não deu certo: ${row.error ?? "erro"}. Volte e tente de novo; não gastou seu carrossel.`);
-        else { setMsg(""); setRow(row); }
+        else {
+          setMsg("");
+          // só as fotos e o status: o texto pode ter edição ainda não salva
+          setRow((old) => old ? { ...old, images: row.images, status: row.status } : row);
+          if (row.status === "fotos") again();
+        }
       });
-    });
+    }).catch(again);
     load();
-    return () => clearTimeout(t);
+    return () => { on = false; clearTimeout(t); };
   }, [id]);
 
   const image = useCallback(async (key: string, body?: File | "original", quiet = false) => {
@@ -51,12 +54,13 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
       form.set("key", key);
       form.set("file", body);
       init.body = form;
-    } else init.body = JSON.stringify(body === "original" ? { key, original: true } : { key });
+    } else init.body = JSON.stringify(body === "original" ? { key, original: true } : { key, fill: quiet });
     // falha passageira (rede, timeout, gerador ocupado): tenta 3x, esperando 4 s e depois 8 s
     let r: Response | null = null, data: { url?: string | null; error?: string } = {};
     for (let attempt = 0; attempt < 3; attempt++) {
       if (attempt) await new Promise((ok) => setTimeout(ok, attempt * 4000));
-      r = await fetch(`/api/carousels/${id}/image`, init).catch(() => null);
+      // a função morre em 60 s; sem prazo aqui, uma resposta perdida travava a fila para sempre
+      r = await fetch(`/api/carousels/${id}/image`, { ...init, signal: AbortSignal.timeout(70_000) }).catch(() => null);
       data = r ? await r.json().catch(() => ({ error: "A imagem demorou demais. Toque nela para tentar de novo." })) : { error: "Sem conexão. Toque na imagem para tentar de novo." };
       if (r?.ok || body instanceof File || (r && r.status < 500)) break; // upload e erro definitivo não repetem
     }
@@ -72,10 +76,10 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
     return !!r?.ok;
   }, [id]);
 
-  // primeira visita: gera as imagens que faltam, 2 por vez (o fal.ai devolve 429 com muitas em paralelo)
+  // quem gera é o servidor (status "fotos"); aqui só o que ele não conseguiu, 2 por vez (o fal.ai devolve 429 com muitas em paralelo)
   const started = useRef(false);
   useEffect(() => {
-    if (!row || started.current) return;
+    if (!row || row.status === "fotos" || started.current) return;
     started.current = true;
     const todo = missing(row);
     let failed = 0;
@@ -104,7 +108,9 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
     save(next);
   }
 
-  const pending = Object.values(busy).some(Boolean);
+  const todo = row.status === "fotos" ? missing(row) : [];
+  const working = (k: string) => !!busy[k] || todo.includes(k);
+  const pending = row.status === "fotos" || Object.values(busy).some(Boolean);
 
   // duplica (dup) ou exclui o slide si; as fotos andam junto (chaves s{slide}q{quad} mudam de número)
   function slideOp(si: number, dup: boolean) {
@@ -251,7 +257,7 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
         style={{ left: x, top: y, width: w, height: h, ["--trot" as string]: full ? "0deg" : ROT[+(key.split("q")[1] ?? 0)] }} onClick={() => setSel(key)} role="button" aria-label="Trocar imagem">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {src && <img src={src} alt="" crossOrigin="anonymous" />}
-        {busy[key] && <div className="loading">gerando…</div>}
+        {working(key) && <div className="loading">gerando…</div>}
       </div>
     );
   };
@@ -374,7 +380,7 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
       <div className="bar">
         <button className="btn primary" onClick={download} disabled={pending}>Baixar para as Fotos</button>
         <button className="btn" onClick={sendTikTok} disabled={pending}>Enviar para o TikTok</button>
-        <span className="muted" role="status">{pending ? "Gerando imagens…" : ""}</span>
+        <span className="muted" role="status">{todo.length ? `Gerando fotos: falta${todo.length > 1 ? "m" : ""} ${todo.length}. Pode sair, elas continuam sozinhas.` : pending ? "Gerando imagens…" : ""}</span>
       </div>
 
       {layout !== "notas" && <div className="styles" role="radiogroup" aria-label="Estilo do carrossel">
@@ -419,7 +425,7 @@ export default function Editor({ params }: { params: Promise<{ id: string }> }) 
         ))}
       </div>
 
-      {sel && <ImagePanel key={sel} spec={spec} k={sel} busy={!!busy[sel]} onGenerate={() => image(sel)} onUpload={(f) => image(sel, f)} onOriginal={() => image(sel, "original")} onClose={() => setSel(null)} />}
+      {sel && <ImagePanel key={sel} spec={spec} k={sel} busy={working(sel)} onGenerate={() => image(sel)} onUpload={(f) => image(sel, f)} onOriginal={() => image(sel, "original")} onClose={() => setSel(null)} />}
 
       <div className="panel">
         <CaptionBox spec={spec} onCopied={() => toast("Legenda e hashtags copiadas")}

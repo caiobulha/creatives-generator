@@ -1,7 +1,7 @@
 import { getUser } from "@/lib/auth";
 import { ownCarousel } from "@/lib/quota";
-import { promptFor, type Spec } from "@/lib/schema";
-import { generate, sql, store } from "@/lib/server";
+import { promptFor, type Product, type Spec } from "@/lib/schema";
+import { isTransient, makePhoto, sql, store } from "@/lib/server";
 
 export const maxDuration = 60;
 const MAX_REGENS = 10; // por carrossel; a primeira imagem de cada quadrante não conta
@@ -35,6 +35,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         await sql`update carousels set images = images - ${key} where id = ${id}`;
         return Response.json({ key, url: null });
       }
+      // preenchendo o que falta: se a foto já saiu e só a resposta se perdeu no caminho, devolve a que existe
+      if (body.fill === true && row.images[key]) return Response.json({ key, url: row.images[key] });
       // carrossel antigo: produto sem descrição de cena usa uma cena neutra
       if (p.kind === "product" && !p.prompt) p.prompt = "the product on a wooden table at home in soft natural light";
       if (p.kind === "text" || !p.prompt) throw new Error("Este quadrante não tem foto gerada");
@@ -43,10 +45,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         where id = ${id} and (not jsonb_exists(images, ${key}) or regens < ${MAX_REGENS}) returning jsonb_exists(images, ${key}) as counted`;
       if (!ok.length) throw new Error(`Limite de ${MAX_REGENS} trocas de imagem por carrossel`);
       counted = ok[0].counted;
-      // produto: cena nova gerada a partir da foto oficial (referência), para não destoar das outras fotos
-      url = p.kind === "product"
-        ? await store("produto-cena.jpg", await generate(p.prompt, "product", (row.product as { image: string }).image))
-        : await store("ia.jpg", await generate(p.prompt, p.kind));
+      url = await makePhoto(p, row.product as Product);
     }
     // jsonb_set atômico: várias imagens chegam em paralelo
     await sql`update carousels set images = jsonb_set(images, ${[key]}, to_jsonb(${url}::text)) where id = ${id}`;
@@ -56,7 +55,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     console.error("[imagem] falhou:", id, msg);
     if (counted) await sql`update carousels set regens = regens - 1 where id = ${id}`; // falhou: não gasta a troca
     // fal.ai fora do ar, fila cheia (429) ou demora: o editor tenta de novo sozinho
-    const transient = /fal\.ai|abort|timeout|fetch failed/i.test(msg);
+    const transient = isTransient(msg);
     return Response.json({ error: transient ? "O gerador de imagens está ocupado" : msg }, { status: transient ? 503 : 400 });
   }
 }

@@ -4,12 +4,13 @@ import { isLayout } from "@/lib/layouts";
 import { isStyle } from "@/lib/styles";
 import { usage } from "@/lib/quota";
 import { promptFor } from "@/lib/schema";
-import { generate, readProduct, sql, store, writeCarousel } from "@/lib/server";
+import { fillPhotos, makePhoto, readProduct, sql, store, writeCarousel } from "@/lib/server";
 
-export const maxDuration = 120;
+export const maxDuration = 300; // 5 min: mesmo prazo de FAILED e STATUS (lib/quota.ts)
 
 // cola o link -> lê o produto -> o carrossel entra na lista como "gerando" e o Sonnet escreve em segundo plano.
-// A capa sai junto (para a lista já ter miniatura); as outras imagens o editor gera, uma a uma.
+// A capa sai primeiro (para a lista já ter miniatura) e depois as outras fotos, também aqui no servidor:
+// quando era o editor que pedia uma a uma, apagar a tela do celular parava tudo.
 export async function POST(req: Request) {
   const user = await getUser();
   if (!user) return Response.json({ error: "Entre na sua conta" }, { status: 401 });
@@ -38,12 +39,15 @@ export async function POST(req: Request) {
         const cover = promptFor(spec, "cover");
         if (cover.prompt) {
           try {
-            const url = await store("ia.jpg", await generate(cover.prompt, "cover"));
+            const url = await makePhoto(cover, product);
             await sql`update carousels set images = jsonb_set(images, '{cover}', to_jsonb(${url}::text)) where id = ${row.id}`;
           } catch (e) {
             console.error("[capa] falhou, o editor tenta de novo:", (e as Error).message);
           }
         }
+        await sql`update carousels set status = 'fotos' where id = ${row.id}`;
+        // o texto já está salvo: um erro aqui não pode virar "não deu certo"
+        await fillPhotos(row.id, spec, product).catch((e) => console.error("[fotos] parou:", row.id, (e as Error).message));
         await sql`update carousels set status = 'pronto' where id = ${row.id}`;
       } catch (e) {
         console.error("[carrossel] falhou:", (e as Error).message);
