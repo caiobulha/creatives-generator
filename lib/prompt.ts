@@ -101,7 +101,7 @@ const FOLLOW = `
 - O criador ainda não tem carrinho no post. Nenhum texto fala em carrinho, link, compra, preço ou "leva", nem usa 🛒.
 - O produto continua aparecendo UMA vez entre as dicas (kind "product"), como conselho, no mesmo tom das outras.
 - Slide de fechamento: título que pede para seguir e diz o que a pessoa vai receber, no tema do carrossel, 3 a 7 palavras, natural (forma: "Segue pra mais dicas de cabelo"). Não cita o produto. "tip" "".
-- Foto do fechamento: kind "person", sem o produto: retrato em close de uma pessoa muito atraente do público, outra que não a da capa, confiante, olhando para a câmera, já com o resultado que o público quer. No layout sem fotos, continua kind "text" com "ai_prompt" "".
+- Foto do fechamento: kind "person", sem o produto: uma pessoa muito atraente do público, outra que não a da capa, de camiseta, confiante, olhando para a câmera, já com o resultado que o público quer. O texto fica logo abaixo do meio do slide, então o rosto tem que ficar na metade de cima: escreva sempre "waist-up portrait, face in the upper third of the frame, wearing a plain t-shirt", nunca "close-up". No layout sem fotos, continua kind "text" com "ai_prompt" "".
 - "caption": a dor ou o ganho em poucas palavras + pedido para seguir + a pergunta curta que puxa comentário.`;
 
 export const systemPrompt = (layout: LayoutId, follow = false) =>
