@@ -4,7 +4,7 @@ import { isLayout } from "@/lib/layouts";
 import { isStyle } from "@/lib/styles";
 import { usage } from "@/lib/quota";
 import { promptFor } from "@/lib/schema";
-import { fillPhotos, makePhoto, readProduct, sql, store, writeCarousel } from "@/lib/server";
+import { fillPhotos, makePhoto, readProduct, sql, store, usedHooks, writeCarousel } from "@/lib/server";
 
 export const maxDuration = 300; // 5 min: mesmo prazo de FAILED e STATUS (lib/quota.ts)
 
@@ -34,7 +34,7 @@ export async function POST(req: Request) {
     after(async () => {
       try {
         // a mesma foto vai para o Sonnet "ver" o produto (~R$ 0,01 a mais por carrossel)
-        const spec = await writeCarousel(product, layout, { angle, why: why === true, photo: { data: bytes.toString("base64"), type } });
+        const spec = await writeCarousel(product, layout, { angle, why: why === true, used: await usedHooks(user.id), photo: { data: bytes.toString("base64"), type } });
         await sql`update carousels set spec = ${spec} where id = ${row.id}`;
         const cover = promptFor(spec, "cover");
         if (cover.prompt) {

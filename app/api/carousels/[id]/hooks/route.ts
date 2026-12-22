@@ -2,7 +2,7 @@ import { getUser } from "@/lib/auth";
 import { isLayout } from "@/lib/layouts";
 import { ownCarousel } from "@/lib/quota";
 import type { Spec } from "@/lib/schema";
-import { newHooks, sql } from "@/lib/server";
+import { newHooks, sql, usedHooks } from "@/lib/server";
 
 export const maxDuration = 60;
 const MAX_REGENS = 10; // o mesmo limite de trocas de imagem: cada pedido de ganchos conta 1
@@ -17,7 +17,7 @@ export async function POST(_: Request, { params }: { params: Promise<{ id: strin
   if (!ok.length) return Response.json({ error: `Limite de ${MAX_REGENS} trocas por carrossel` }, { status: 400 });
   try {
     const spec = row.spec as Spec;
-    spec.cover.alt_hooks = await newHooks(row.product, spec, isLayout(row.layout) ? row.layout : "mosaico");
+    spec.cover.alt_hooks = await newHooks(row.product, spec, isLayout(row.layout) ? row.layout : "mosaico", await usedHooks(user.id));
     await sql`update carousels set spec = ${spec} where id = ${row.id}`;
     return Response.json({ spec });
   } catch (e) {

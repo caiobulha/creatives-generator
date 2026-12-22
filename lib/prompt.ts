@@ -1,5 +1,17 @@
 import { LAYOUTS, type LayoutId } from "./layouts";
 
+// Uma é sorteada por carrossel (writeCarousel): sozinho, o modelo usa sempre "X está sabotando seu Y".
+// Exemplos de nichos variados de propósito: o modelo copia o exemplo quando ele é do mesmo produto.
+export const FORMULAS = [
+  'hábito que sabota: "Secar o cabelo assim está sabotando seu glow up"',
+  'vilão escondido: "Tem algo na sua cozinha roubando seu tempo"',
+  'contradição: "Não é o shampoo que está estragando seu cabelo"',
+  'erro comum: "O erro que deixa seu cabelo sem volume"',
+  'chamado do público: "Se sua maquiagem craquela, leia isso"',
+  'pare de: "Pare de lavar o rosto com sabonete de corpo"',
+  'upgrade que ninguém conta: "O upgrade de mesa que ninguém te contou"',
+];
+
 // Regras do gancho da capa: usadas na escrita do carrossel e no botão "Gerar outros ganchos".
 // Baseadas em estudos com milhares de testes A/B de manchete (Upworthy, Washington Post) e em pesquisa de viralidade; ver o commit que as introduziu
 export const HOOK_RULES = `- "hook": 4 a 9 palavras (cabe em 2 linhas), PT-BR, uma AFIRMAÇÃO falando com "você"/"seu". O único trabalho do gancho é parar o dedo e fazer a pessoa PRECISAR passar o slide: a resposta só está nos próximos slides.
@@ -8,21 +20,17 @@ export const HOOK_RULES = `- "hook": 4 a 9 palavras (cabe em 2 linhas), PT-BR, u
   2. Palavra NEGATIVA, de perda ou ameaça, puxa mais clique que palavra positiva: "sabotando", "estragando", "roubando", "o erro", "o vilão", "pare de". Todo gancho tem pelo menos uma.
   3. Palavras simples, do dia a dia, como se fala no TikTok. Nada de termo técnico.
   4. Informação na medida: diga o ASSUNTO de forma concreta (boca seca, olheira, cabelo sem volume) e esconda a RESPOSTA. Vago demais ("O motivo está aqui", "Isso muda tudo") e completo demais (já entrega a solução) perdem clique.
-- ALTO EM JOGO: emoções fortes (ansiedade, indignação, admiração) são as que mais espalham; tristeza e tédio derrubam. Ligue a dor pequena que o produto resolve a algo que o público quer MUITO ou tem medo de perder: aparência e atratividade (glow up, cara de cansado, rosto inchado, cabelo sem volume), energia e disposição, autoestima, como os outros te veem, dinheiro jogado fora. Ex.: "Boca seca toda manhã" é fraco; "Dormir de boca aberta está sabotando seu glow up" é forte.
-- Fórmulas (varie entre elas):
-  • identidade/glow up: "Seu sono está sabotando seu glow up"
-  • vilão escondido: "Tem algo no seu quarto roubando sua energia"
-  • contradição: "Não é o colchão que está estragando seu sono"
-  • erro comum: "O erro que deixa seu cabelo sem volume"
-  • chamado do público: "Se você acorda de boca seca, leia isso"
-  • pare de: "Pare de dormir de boca aberta"
-  • upgrade que ninguém conta: "O upgrade de sono que ninguém te contou"
+- ALTO EM JOGO: emoções fortes (ansiedade, indignação, admiração) são as que mais espalham; tristeza e tédio derrubam. Ligue a dor pequena que o produto resolve a algo que o público quer MUITO ou tem medo de perder: aparência e atratividade (glow up, cara de cansado, rosto inchado, cabelo sem volume), energia e disposição, autoestima, como os outros te veem, dinheiro jogado fora. Ex.: "Cabelo oleoso no fim do dia" é fraco; "Seu shampoo está roubando o volume do seu cabelo" é forte.
+- Fórmulas:
+${FORMULAS.map((f) => `  • ${f}`).join("\n")}
   • lista com vilão (layout Lista): "6 hábitos que te deixam com cara de cansado"
+- Os exemplos mostram a FORMA. Nunca devolva um exemplo pronto nem troque só uma palavra dele: o mesmo produto é vendido por muita gente, e gancho igual ao dos outros não para o dedo.
+- Se o pedido listar ganchos que o criador já usou, o novo tem que parecer OUTRO post: outra frase, outra construção e, se der, outra dor ou outro ângulo do mesmo produto.
 - Se tiver número ("4 sinais", "6 coisas"), ele tem que ser igual à quantidade de itens que o carrossel mostra (no Mosaico, o slide de sinais tem 4; na Lista, são 6 itens).
 - Proibido: pergunta; lista genérica sem dor nem surpresa (ex.: "Dicas para dormir melhor"); frase poética ou vaga (ex.: "Sua noite começa antes de deitar", "O motivo está aqui"); estatística inventada; promessa de resultado; nome de doença; citar o produto.
 - O gancho é uma PROMESSA, e o carrossel inteiro tem que cumprir: se promete causas, cada item é uma causa daquela dor; se promete soluções, cada item resolve AQUELA dor. Nada de item que fuja do tema do gancho.
 - Os 3 ganchos têm que servir para o MESMO carrossel: só ofereça alternativas que os slides cumprem.
-- Antes de decidir, escreva pelo menos 10 ganchos de fórmulas diferentes e dê nota a cada um: é afirmação? tem palavra negativa? o que está em jogo importa MUITO para o público? assunto concreto e resposta escondida? palavras simples? cabe em 2 linhas? Fique com os 3 de nota maior: o melhor em "hook" e os outros 2 em "alt_hooks".`;
+- Antes de decidir, escreva pelo menos 10 ganchos de fórmulas diferentes e dê nota a cada um: é afirmação? tem palavra negativa? o que está em jogo importa MUITO para o público? assunto concreto e resposta escondida? palavras simples? cabe em 2 linhas? Fique com os 3 de nota maior, cada um de uma fórmula: o melhor em "hook" e os outros 2 em "alt_hooks". Se o pedido trouxer uma fórmula sorteada, "hook" é o melhor DELA.`;
 
 // Regras comuns a todos os layouts (validadas no protótipo); a parte do layout vem de lib/layouts.ts
 const COMMON = `## Objetivo: VENDER o produto
@@ -42,7 +50,7 @@ const COMMON = `## Objetivo: VENDER o produto
 ## Coerência (o erro que mais derruba o carrossel)
 - Escolha UMA dor ou desejo específico do público e construa TUDO em volta dela: gancho, títulos, dicas e o produto como a resposta principal.
 - Escreva os slides primeiro e o gancho por último. Antes de responder, confira slide por slide: "isto entrega exatamente o que a capa prometeu?". Se não entrega, troque o item ou o gancho.
-- Se o gancho fala em "o erro", "o vilão" ou "tem algo", o carrossel tem que revelar QUAL é, já no título do slide do problema (ex.: gancho "O erro que deixa você com cara de cansado", título "Você dorme de boca aberta").
+- Se o gancho fala em "o erro", "o vilão" ou "tem algo", o carrossel tem que revelar QUAL é, já no título do slide do problema (ex.: gancho "O erro que deixa seu cabelo sem volume", título "Você dorme de cabelo molhado").
 
 ## Prender a atenção em todos os slides
 - Cada slide de solução tem pelo menos 2 dicas NÃO óbvias: coisas que a maioria do público não conhece ou não faz (ex.: "fita bucal", "fronha de seda", "tira nasal", "chá de passiflora"). Conselho batido que todo mundo já sabe (beber água, dormir cedo, largar o celular) no máximo 1 por slide. Quem aprende algo novo salva e compartilha.

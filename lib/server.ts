@@ -7,7 +7,7 @@ import { z } from "zod";
 import { Carousel, missing, promptFor, type Product, type Spec } from "./schema";
 import { STYLES, type StyleId } from "./styles";
 import { LAYOUTS, type LayoutId } from "./layouts";
-import { HOOK_RULES, systemPrompt } from "./prompt";
+import { FORMULAS, HOOK_RULES, systemPrompt } from "./prompt";
 
 export const sql = neon(process.env.DATABASE_URL!);
 
@@ -41,9 +41,15 @@ export async function readProduct(link: string): Promise<Product> {
 
 const VISION_TYPES = ["image/jpeg", "image/png", "image/gif", "image/webp"] as const;
 
+/** Ganchos dos últimos carrosséis da pessoa, para o próximo não parecer o mesmo post. */
+export async function usedHooks(userId: string): Promise<string[]> {
+  const rows = await sql`select spec->'cover'->>'hook' as h from carousels where user_id = ${userId} and spec is not null order by created_at desc limit 15`;
+  return [...new Set(rows.map((r) => String(r.h).slice(0, 120)))];
+}
+
 export async function writeCarousel(
   product: Product, layout: LayoutId,
-  opts: { angle?: string; why?: boolean; photo?: { data: string; type: string } } = {},
+  opts: { angle?: string; why?: boolean; used?: string[]; photo?: { data: string; type: string } } = {},
 ): Promise<Spec> {
   const text = [
     `Produto:\n${product.title}`,
@@ -52,6 +58,8 @@ export async function writeCarousel(
     opts.why ? "Explicar o porquê: sim" : "Explicar o porquê: não",
     // sorteado aqui porque o modelo, sozinho, escolhe mulher sempre
     `Sorteio de gênero (só para nicho sem gênero claro; se o nicho já define o público, ignore): ${Math.random() < 0.5 ? "homem" : "mulher"}`,
+    `Fórmula sorteada para o "hook" (só troque se ela não servir de jeito nenhum para este produto): ${FORMULAS[Math.floor(Math.random() * FORMULAS.length)]}`,
+    opts.used?.length && `Ganchos que o criador já usou (o novo tem que parecer outro post):\n${opts.used.join("\n")}`,
   ].filter(Boolean).join("\n\n");
   // foto só se for um formato que a API aceita; senão segue só com o texto
   const photo = opts.photo && (VISION_TYPES as readonly string[]).includes(opts.photo.type) ? opts.photo : null;
@@ -75,7 +83,7 @@ export async function writeCarousel(
 }
 
 /** Só os ganchos da capa, para o botão "Gerar outros ganchos" (sem refazer o carrossel). */
-export async function newHooks(product: Product, spec: Spec, layout: LayoutId): Promise<string[]> {
+export async function newHooks(product: Product, spec: Spec, layout: LayoutId, used: string[]): Promise<string[]> {
   const r = await claude.messages.parse({
     model: "claude-sonnet-5-5",
     max_tokens: 8000,
@@ -83,7 +91,7 @@ export async function newHooks(product: Product, spec: Spec, layout: LayoutId): 
     messages: [{ role: "user", content: [
       `Produto: ${product.title}`,
       `Slides do carrossel: ${spec.slides.map((s) => `${s.title} (${s.quads.map((q) => q.tip).filter(Boolean).join(", ")})`).join(" | ")}`,
-      `Ganchos que ele já tem (não repita): ${[spec.cover.hook, ...(spec.cover.alt_hooks ?? [])].join(" | ")}`,
+      `Ganchos que ele já tem (não repita): ${[spec.cover.hook, ...(spec.cover.alt_hooks ?? []), ...used].join(" | ")}`,
     ].join("\n\n") }],
     output_config: { format: zodOutputFormat(z.object({ hook: z.string(), alt_hooks: z.array(z.string()) })), effort: "medium" },
   });
